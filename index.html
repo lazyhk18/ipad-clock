@@ -17,6 +17,7 @@
     .top-bar { font-size: 13px; color: #9ca3af; margin-bottom: 5px; }
     .top-bar .greeting { color: #fbbf24; font-weight: 600; }
     .top-bar .update-time { float: right; font-size: 11px; color: #6b7280; }
+    #err-banner { display: none; font-size: 11px; color: #fca5a5; background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.4); border-radius: 6px; padding: 3px 8px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .clock-row { margin-bottom: 8px; }
     .clock-main-col { float: left; width: 52%; }
     .time-main { font-size: 68px; font-weight: 700; line-height: 0.92; letter-spacing: -2px; color: #ffffff; }
@@ -77,11 +78,12 @@
     .sun-col { float: left; width: 33.33%; text-align: center; }
     .sun-label { font-size: 10px; color: #9ca3af; }
     .sun-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 1px; }
-    .ars-row { font-size: 12px; color: #e5e7eb; line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ars-tag { display: inline-block; width: 34px; font-size: 10px; font-weight: 700; text-align: center; border-radius: 4px; margin-right: 6px; padding: 1px 0; }
+    .ars-row { font-size: 11.5px; color: #e5e7eb; line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ars-tag { display: inline-block; width: 38px; font-size: 10px; font-weight: 700; text-align: center; border-radius: 4px; margin-right: 5px; padding: 1px 0; }
     .ars-last { background-color: rgba(239,68,68,0.22); color: #fca5a5; }
     .ars-next { background-color: rgba(52,211,153,0.2); color: #6ee7b7; }
-    .ars-meta { float: right; font-size: 11px; color: #9ca3af; }
+    .ars-cup { background-color: rgba(96,165,250,0.22); color: #93c5fd; }
+    .ars-meta { float: right; font-size: 10.5px; color: #9ca3af; }
     .forecast-item { float: left; width: 20%; text-align: center; }
     .fc-day { font-size: 11px; color: #9ca3af; }
     .fc-cond { font-size: 10px; color: #60a5fa; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -94,6 +96,7 @@
 <body>
   <div id="night-overlay"></div>
   <div id="app-wrapper" class="clearfix">
+    <div id="err-banner"></div>
     <div class="left-panel">
       <div class="top-bar clearfix">
         <span class="greeting" id="greeting">晚安</span> · 祝你今日好心情
@@ -168,10 +171,12 @@
         </table>
       </div>
       <div class="card">
-        <div class="card-title">Arsenal 阿仙奴（英超）</div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-last">上輪</span>水晶宮 1–1 阿仙奴<span class="ars-meta">12/28</span></div>
+        <div class="card-title">Arsenal 阿仙奴（全賽事）</div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-last">英超</span>水晶宮 1–1 阿仙奴<span class="ars-meta">12/28</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-cup">歐聯</span>阿仙奴 2–4 皇馬<span class="ars-meta">12/10</span></div>
         <div class="ars-row clearfix"><span class="ars-tag ars-next">下場</span>富咸 vs 阿仙奴<span class="ars-meta">12/31 03:30</span></div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-next">再戰</span>阿仙奴 vs 葉士域治<span class="ars-meta">01/02 23:00</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-cup">足總</span>布拉德福德 vs 阿仙奴<span class="ars-meta">01/09 03:45</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-cup">歐聯</span>貝蒂斯 vs 阿仙奴<span class="ars-meta">01/21 04:00</span></div>
       </div>
       <div class="card">
         <div class="card-title">匯率 · 日圓兌港幣 (JPY → HKD)</div>
@@ -193,6 +198,10 @@
     </div>
   </div>
   <script>
+    window.onerror = function (msg, url, line) {
+      var b = document.getElementById('err-banner');
+      if (b) { b.style.display = 'block'; b.textContent = 'JS Error (L' + line + '): ' + msg; }
+    };
     (function () {
       var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
       var WEEK_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
@@ -220,53 +229,47 @@
         return pad2(shifted.getUTCHours()) + ':' + pad2(shifted.getUTCMinutes());
       }
       function updateClock() {
-        try {
-          var now = new Date(), h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
-          document.getElementById('time-main').innerHTML = pad2(h) + ':' + pad2(m);
-          document.getElementById('time-sec').innerHTML = pad2(s);
-          document.getElementById('wc-hkg').innerHTML = getTzTime(now, 'Asia/Hong_Kong', 8);
-          document.getElementById('wc-yyz').innerHTML = getTzTime(now, 'America/Toronto', -5);
-          document.getElementById('wc-lhr').innerHTML = getTzTime(now, 'Europe/London', 0);
-          var greet = (h >= 5 && h < 12) ? '早安' : (h >= 12 && h < 18) ? '午安' : (h >= 18 && h < 23) ? '晚安' : '夜深了';
-          document.getElementById('greeting').innerHTML = greet;
-          document.getElementById('night-overlay').style.display = (h >= 23 || h < 7) ? 'block' : 'none';
-          var dateKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-          if (dateKey !== lastDateStr) { lastDateStr = dateKey; updateDate(now); renderCalendar(now); }
-        } catch (e) {}
+        var now = new Date(), h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+        document.getElementById('time-main').innerHTML = pad2(h) + ':' + pad2(m);
+        document.getElementById('time-sec').innerHTML = pad2(s);
+        document.getElementById('wc-hkg').innerHTML = getTzTime(now, 'Asia/Hong_Kong', 8);
+        document.getElementById('wc-yyz').innerHTML = getTzTime(now, 'America/Toronto', -5);
+        document.getElementById('wc-lhr').innerHTML = getTzTime(now, 'Europe/London', 0);
+        var greet = (h >= 5 && h < 12) ? '早安' : (h >= 12 && h < 18) ? '午安' : (h >= 18 && h < 23) ? '晚安' : '夜深了';
+        document.getElementById('greeting').innerHTML = greet;
+        document.getElementById('night-overlay').style.display = (h >= 23 || h < 7) ? 'block' : 'none';
+        var dateKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+        if (dateKey !== lastDateStr) { lastDateStr = dateKey; updateDate(now); renderCalendar(now); }
       }
       function updateDate(now) {
+        document.getElementById('date-line').innerHTML = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · ' + WEEKDAYS[now.getDay()];
         try {
-          document.getElementById('date-line').innerHTML = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · ' + WEEKDAYS[now.getDay()];
-          try {
-            if (window.Intl && Intl.DateTimeFormat) {
-              var lunar = new Intl.DateTimeFormat('zh-Hant-HK-u-ca-chinese', { month: 'long', day: 'numeric' }).format(now);
-              document.getElementById('lunar-line').innerHTML = '農曆 ' + lunar;
-            }
-          } catch (e) { document.getElementById('lunar-line').innerHTML = ''; }
-        } catch (e) {}
+          if (window.Intl && Intl.DateTimeFormat) {
+            var lunar = new Intl.DateTimeFormat('zh-Hant-HK-u-ca-chinese', { month: 'long', day: 'numeric' }).format(now);
+            document.getElementById('lunar-line').innerHTML = '農曆 ' + lunar;
+          }
+        } catch (e) { document.getElementById('lunar-line').innerHTML = ''; }
       }
       function renderCalendar(now) {
-        try {
-          var year = now.getFullYear(), month = now.getMonth(), todayDate = now.getDate();
-          document.getElementById('cal-header').innerHTML = year + ' 年 ' + (month + 1) + ' 月';
-          var firstDay = new Date(year, month, 1).getDay(), daysInMonth = new Date(year, month + 1, 0).getDate(), daysInPrev = new Date(year, month, 0).getDate();
-          var html = '', dayCount = 1, nextMonthDay = 1;
-          for (var row = 0; row < 6; row++) {
-            html += '<tr>';
-            for (var col = 0; col < 7; col++) {
-              var cellIndex = row * 7 + col, cls = '', label = '';
-              if (col === 0) cls += ' sun';
-              if (col === 6) cls += ' sat';
-              if (cellIndex < firstDay) { cls += ' other-month'; label = daysInPrev - firstDay + cellIndex + 1; }
-              else if (dayCount > daysInMonth) { cls += ' other-month'; label = nextMonthDay++; }
-              else { label = dayCount; if (dayCount === todayDate) cls += ' today'; dayCount++; }
-              html += '<td class="' + cls + '"><span class="day-num">' + label + '</span></td>';
-            }
-            html += '</tr>';
-            if (dayCount > daysInMonth && row >= 4) break;
+        var year = now.getFullYear(), month = now.getMonth(), todayDate = now.getDate();
+        document.getElementById('cal-header').innerHTML = year + ' 年 ' + (month + 1) + ' 月';
+        var firstDay = new Date(year, month, 1).getDay(), daysInMonth = new Date(year, month + 1, 0).getDate(), daysInPrev = new Date(year, month, 0).getDate();
+        var html = '', dayCount = 1, nextMonthDay = 1;
+        for (var row = 0; row < 6; row++) {
+          html += '<tr>';
+          for (var col = 0; col < 7; col++) {
+            var cellIndex = row * 7 + col, cls = '', label = '';
+            if (col === 0) cls += ' sun';
+            if (col === 6) cls += ' sat';
+            if (cellIndex < firstDay) { cls += ' other-month'; label = daysInPrev - firstDay + cellIndex + 1; }
+            else if (dayCount > daysInMonth) { cls += ' other-month'; label = nextMonthDay++; }
+            else { label = dayCount; if (dayCount === todayDate) cls += ' today'; dayCount++; }
+            html += '<td class="' + cls + '"><span class="day-num">' + label + '</span></td>';
           }
-          document.getElementById('cal-body').innerHTML = html;
-        } catch (e) {}
+          html += '</tr>';
+          if (dayCount > daysInMonth && row >= 4) break;
+        }
+        document.getElementById('cal-body').innerHTML = html;
       }
       function getWeatherText(code) {
         if (code === 0) return '晴朗';
@@ -291,21 +294,156 @@
         if (isNaN(diffMin) || diffMin <= 0) return '--:--';
         return Math.floor(diffMin / 60) + 'h' + pad2(diffMin % 60) + 'm';
       }
+      function getJson(url, cb, errCb) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+              try { cb(JSON.parse(xhr.responseText)); } catch (e) { if (errCb) errCb(e); }
+            } else if (errCb) {
+              errCb(new Error('HTTP ' + xhr.status));
+            }
+          }
+        };
+        xhr.send();
+      }
       function fetchWeather() {
         var url = 'https://api.open-meteo.com/v1/forecast?latitude=22.3282&longitude=114.1915&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=Asia%2FHong_Kong&forecast_days=5';
-        var xhr = new XMLHttpRequest(); xhr.open('GET', url, true);
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState === 4 && xhr.status === 200) {
-            try {
-              var data = JSON.parse(xhr.responseText), c = data.current, d = data.daily, hData = data.hourly;
-              document.getElementById('w-temp').innerHTML = Math.round(c.temperature_2m) + '°';
-              document.getElementById('w-status').innerHTML = getWeatherText(c.weather_code);
-              document.getElementById('w-feel').innerHTML = Math.round(c.apparent_temperature) + '°';
-              document.getElementById('w-hum').innerHTML = c.relative_humidity_2m + '%';
-              document.getElementById('w-rain').innerHTML = (d.precipitation_probability_max[0] || 0) + '%';
-              document.getElementById('w-uv').innerHTML = d.uv_index_max[0] !== undefined ? Number(d.uv_index_max[0]).toFixed(1) : '--';
-              document.getElementById('w-minmax').innerHTML = Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°';
-              document.getElementById('w-sunrise').innerHTML = formatIsoTime(d.sunrise[0]);
-              document.getElementById('w-sunset').innerHTML = formatIsoTime(d.sunset[0]);
-              document.getElementById('w-daylight').innerHTML = calcDaylight(d.sunrise[0], d.sunset[0]);
-              var nowPrefix = c.time
+        getJson(url, function (data) {
+          var c = data.current, d = data.daily, hData = data.hourly;
+          document.getElementById('w-temp').innerHTML = Math.round(c.temperature_2m) + '°';
+          document.getElementById('w-status').innerHTML = getWeatherText(c.weather_code);
+          document.getElementById('w-feel').innerHTML = Math.round(c.apparent_temperature) + '°';
+          document.getElementById('w-hum').innerHTML = c.relative_humidity_2m + '%';
+          document.getElementById('w-rain').innerHTML = (d.precipitation_probability_max[0] || 0) + '%';
+          document.getElementById('w-uv').innerHTML = d.uv_index_max[0] !== undefined ? Number(d.uv_index_max[0]).toFixed(1) : '--';
+          document.getElementById('w-minmax').innerHTML = Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°';
+          document.getElementById('w-sunrise').innerHTML = formatIsoTime(d.sunrise[0]);
+          document.getElementById('w-sunset').innerHTML = formatIsoTime(d.sunset[0]);
+          document.getElementById('w-daylight').innerHTML = calcDaylight(d.sunrise[0], d.sunset[0]);
+          var nowPrefix = c.time ? c.time.substring(0, 13) : '', startIdx = 0;
+          if (hData && hData.time && nowPrefix) {
+            for (var k = 0; k < hData.time.length; k++) { if (hData.time[k].substring(0, 13) >= nowPrefix) { startIdx = k; break; } }
+            var hrHtml = '', shown = 0;
+            for (var idx = startIdx; idx < hData.time.length && shown < 6; idx += 3) {
+              hrHtml += '<div class="hourly-item"><div class="hr-time">' + formatIsoTime(hData.time[idx]) + '</div><div class="hr-cond">' + getWeatherText(hData.weather_code[idx]) + '</div><div class="hr-temp">' + Math.round(hData.temperature_2m[idx]) + '°</div><div class="hr-rain">' + (hData.precipitation_probability[idx] || 0) + '%</div></div>';
+              shown++;
+            }
+            document.getElementById('w-hourly').innerHTML = hrHtml;
+          }
+          var fcHtml = '';
+          for (var i = 0; i < 5; i++) {
+            var dp = d.time[i].split('-'), dt = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10));
+            fcHtml += '<div class="forecast-item"><div class="fc-day">' + ((i === 0) ? '今日' : '週' + WEEK_SHORT[dt.getDay()]) + '</div><div class="fc-cond">' + getWeatherText(d.weather_code[i]) + '</div><div class="fc-temp">' + Math.round(d.temperature_2m_max[i]) + '°</div><div class="fc-min">' + Math.round(d.temperature_2m_min[i]) + '°</div></div>';
+          }
+          document.getElementById('w-forecast').innerHTML = fcHtml;
+          var now = new Date();
+          document.getElementById('last-sync').innerHTML = '最後更新 ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        }, function () { document.getElementById('w-status').innerHTML = '天氣讀取失敗'; });
+      }
+      function fetchFx() {
+        getJson('https://open.er-api.com/v6/latest/JPY', function (data) {
+          var hkdPerJpy = data.rates && data.rates.HKD;
+          if (hkdPerJpy) {
+            document.getElementById('fx-main').innerHTML = '100 JPY = ' + (hkdPerJpy * 100).toFixed(2) + ' HKD';
+            document.getElementById('fx-sub').innerHTML = '1,000 JPY ≈ ' + (hkdPerJpy * 1000).toFixed(1) + ' HKD | 10,000 JPY ≈ ' + Math.round(hkdPerJpy * 10000) + ' HKD';
+          }
+        });
+      }
+      function fetchMtr() {
+        getJson('https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=TML&sta=TKW', function (data) {
+          var node = data.data && data.data['TML-TKW'];
+          if (!node) { document.getElementById('mtr-data').innerHTML = '<div class="t-row">暫無班次資料</div>'; return; }
+          var up = node.UP || [], down = node.DOWN || [];
+          document.getElementById('mtr-data').innerHTML =
+            '<div class="t-row clearfix">往烏溪沙 <span class="t-min">' + (up.length ? (up[0].ttnt <= 0 ? '即將抵達' : up[0].ttnt + ' 分鐘') + (up.length > 1 ? ' / ' + up[1].ttnt + '分' : '') : '--') + '</span></div>' +
+            '<div class="t-row clearfix">往屯門 <span class="t-min">' + (down.length ? (down[0].ttnt <= 0 ? '即將抵達' : down[0].ttnt + ' 分鐘') + (down.length > 1 ? ' / ' + down[1].ttnt + '分' : '') : '--') + '</span></div>';
+        }, function () { document.getElementById('mtr-data').innerHTML = '<div class="t-row">未能讀取港鐵</div>'; });
+      }
+      function fetchTraffic() {
+        var listEl = document.getElementById('traffic-list');
+        getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(TRAFFIC_RSS), function (data) {
+          if (data.status === 'ok' && data.items && data.items.length > 0) {
+            var html = '', count = Math.min(data.items.length, 3);
+            for (var i = 0; i < count; i++) html += '<li>• ' + data.items[i].title + '</li>';
+            listEl.innerHTML = html;
+          } else {
+            listEl.innerHTML = '<li class="t-row">暫無特別交通消息</li>';
+          }
+        }, function () { listEl.innerHTML = '<li class="t-row">路況連線逾時</li>'; });
+      }
+      function loadKmbDirection(dir, selectId, dataId, defaultDest) {
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/route-stop/17/' + dir + '/1', function (data) {
+          var list = data.data || [], sel = document.getElementById(selectId);
+          sel.innerHTML = '';
+          for (var i = 0; i < list.length; i++) {
+            var opt = document.createElement('option'); opt.value = list[i].stop; opt.text = list[i].seq + '. ' + list[i].stop.substring(0, 6); sel.appendChild(opt);
+          }
+          if (list.length > 0) {
+            if (dir === 'outbound') selectedKmbOut = list[0].stop; else selectedKmbIn = list[0].stop;
+            fetchKmbEta(dir, list[0].stop, dataId, defaultDest);
+            for (var j = 0; j < list.length; j++) fetchStopNameFor(selectId, list[j].stop, j, list[j].seq);
+          }
+        });
+      }
+      function fetchStopNameFor(selectId, stopId, idx, seq) {
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/stop/' + stopId, function (data) {
+          var name = data.data && data.data.name_tc, sel = document.getElementById(selectId);
+          if (name && sel.options[idx]) sel.options[idx].text = seq + '. ' + name;
+        });
+      }
+      function fetchKmbEta(dir, stopId, dataId, defaultDest) {
+        if (!stopId) return;
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/eta/' + stopId + '/17/1', function (data) {
+          var etas = data.data || [], nowMs = new Date().getTime(), html = '', count = 0, targetDir = (dir === 'outbound') ? 'O' : 'I';
+          for (var i = 0; i < etas.length && count < 2; i++) {
+            if (!etas[i].eta || (etas[i].dir && etas[i].dir !== targetDir)) continue;
+            var diffMin = Math.round((new Date(etas[i].eta).getTime() - nowMs) / 60000);
+            if (diffMin < -1) continue;
+            html += '<div class="t-row clearfix">往' + (etas[i].dest_tc || defaultDest) + ' <span class="t-min">' + (diffMin <= 0 ? '即將抵達' : diffMin + ' 分鐘') + '</span></div>';
+            count++;
+          }
+          document.getElementById(dataId).innerHTML = html || '<div class="t-row">暫無班次資料</div>';
+        }, function () { document.getElementById(dataId).innerHTML = '<div class="t-row">未能讀取九巴</div>'; });
+      }
+      document.getElementById('kmb-out-select').onchange = function () { selectedKmbOut = this.value; fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); };
+      document.getElementById('kmb-in-select').onchange = function () { selectedKmbIn = this.value; fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); };
+      function fetchNews(cat) {
+        var listEl = document.getElementById('news-list'); listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
+        getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(NEWS_FEEDS[cat] || NEWS_FEEDS.local), function (data) {
+          if (data.status === 'ok' && data.items && data.items.length > 0) {
+            var html = '', count = Math.min(data.items.length, 5);
+            for (var i = 0; i < count; i++) {
+              var item = data.items[i], timeStr = (item.pubDate && item.pubDate.length >= 16) ? item.pubDate.substring(11, 16) : '';
+              html += '<li><span class="news-time">' + timeStr + '</span>' + item.title + '</li>';
+            }
+            listEl.innerHTML = html;
+          }
+        }, function () { listEl.innerHTML = '<li class="t-row">新聞連線逾時</li>'; });
+      }
+      var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].onclick = function () {
+          var cat = this.getAttribute('data-cat'); if (cat === currentCat) return; currentCat = cat;
+          for (var j = 0; j < tabs.length; j++) tabs[j].className = (tabs[j] === this) ? 'news-tab active' : 'news-tab';
+          fetchNews(currentCat);
+        };
+      }
+      function pixelShift() {
+        var x = Math.floor(Math.random() * 9) - 4, y = Math.floor(Math.random() * 9) - 4, el = document.getElementById('app-wrapper');
+        el.style.webkitTransform = 'translate(' + x + 'px, ' + y + 'px)';
+        el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+      }
+      updateClock(); fetchWeather(); fetchFx(); fetchMtr(); fetchTraffic();
+      loadKmbDirection('outbound', 'kmb-out-select', 'kmb-out-data', '愛民');
+      loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
+      fetchNews(currentCat);
+      setInterval(updateClock, 1000);
+      setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
+      setInterval(function () { fetchWeather(); fetchFx(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
+      setInterval(pixelShift, 120000);
+    })();
+  </script>
+</body>
+</html>
