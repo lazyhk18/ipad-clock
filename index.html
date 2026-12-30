@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <!-- 專為第一代 iPad Air (1024x768) 橫屏同 iOS 12 Web App 全螢幕設定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="日曆時鐘">
+  <title>iPad Air 桌面日曆時鐘</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0e14;
+      color: #f3f4f6;
+      font-family: -apple-system, "PingFang HK", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    /* 外層容器，用於防燒印輕微位移 */
+    #app-wrapper {
+      width: 100%;
+      height: 100%;
+      padding: 28px 34px;
+      position: relative;
+      transition: transform 2s ease-in-out;
+    }
+    /* 傳統 float 兩欄排版，確保 iOS 12 唔走位 */
+    .left-panel {
+      float: left;
+      width: 58%;
+      height: 100%;
+      padding-right: 26px;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .right-panel {
+      float: right;
+      width: 42%;
+      height: 100%;
+      padding-left: 26px;
+    }
+    .clearfix:after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
+    /* 頂部問候同日期 */
+    .top-bar {
+      font-size: 20px;
+      color: #9ca3af;
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+    }
+    .top-bar .greeting {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    /* 大時鐘 */
+    .clock-box {
+      margin-top: 24px;
+      margin-bottom: 18px;
+    }
+    .time-main {
+      font-size: 148px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -4px;
+      color: #ffffff;
+    }
+    .time-sec {
+      font-size: 42px;
+      font-weight: 400;
+      color: #9ca3af;
+      margin-left: 8px;
+      vertical-align: baseline;
+    }
+    .date-line {
+      font-size: 30px;
+      font-weight: 500;
+      color: #e5e7eb;
+      margin-top: 12px;
+    }
+    .lunar-line {
+      font-size: 20px;
+      color: #93c5fd;
+      margin-top: 6px;
+    }
+
+    /* 天氣卡片 */
+    .weather-card {
+      margin-top: 44px;
+      background-color: rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 22px 26px;
+    }
+    .weather-top {
+      margin-bottom: 16px;
+    }
+    .weather-temp {
+      font-size: 56px;
+      font-weight: 700;
+      color: #ffffff;
+      float: left;
+      line-height: 1;
+    }
+    .weather-desc {
+      float: left;
+      margin-left: 20px;
+      padding-top: 4px;
+    }
+    .weather-status {
+      font-size: 24px;
+      font-weight: 600;
+      color: #fbbf24;
+    }
+    .weather-meta {
+      font-size: 16px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    .forecast-row {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 14px;
+      margin-top: 10px;
+    }
+    .forecast-item {
+      float: left;
+      width: 20%;
+      text-align: center;
+    }
+    .fc-day {
+      font-size: 15px;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+    .fc-temp {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f3f4f6;
+    }
+    .fc-min {
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    /* 右側月曆 */
+    .cal-header {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 10px;
+      margin-bottom: 22px;
+      letter-spacing: 1px;
+    }
+    .cal-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .cal-table th {
+      font-size: 16px;
+      color: #9ca3af;
+      font-weight: 500;
+      padding-bottom: 14px;
+    }
+    .cal-table th.sun { color: #f87171; }
+    .cal-table th.sat { color: #60a5fa; }
+    .cal-table td {
+      text-align: center;
+      height: 62px;
+      font-size: 22px;
+      color: #d1d5db;
+      vertical-align: middle;
+    }
+    .cal-table td.other-month {
+      color: #374151;
+    }
+    .cal-table td.sun { color: #fca5a5; }
+    .cal-table td.sat { color: #93c5fd; }
+    .cal-table td span.day-num {
+      display: inline-block;
+      width: 44px;
+      height: 44px;
+      line-height: 44px;
+      border-radius: 22px;
+    }
+    .cal-table td.today span.day-num {
+      background-color: #f59e0b;
+      color: #0b0e14;
+      font-weight: 700;
+    }
+
+    /* 底部提示與夜間暗化遮罩 */
+    .note-box {
+      margin-top: 28px;
+      background-color: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 16px;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+    .note-box strong {
+      color: #e5e7eb;
+    }
+    #night-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div id="night-overlay"></div>
+  <div id="app-wrapper" class="clearfix">
+    <!-- 左邊：時鐘 + 日期 + 天氣 -->
+    <div class="left-panel">
+      <div class="top-bar">
+        <span class="greeting" id="greeting">早安</span> · 祝你今日好心情
+      </div>
+
+      <div class="clock-box">
+        <span class="time-main" id="time-main">--:--</span><span class="time-sec" id="time-sec">--</span>
+        <div class="date-line" id="date-line">載入中...</div>
+        <div class="lunar-line" id="lunar-line"></div>
+      </div>
+
+      <div class="weather-card">
+        <div class="weather-top clearfix">
+          <div class="weather-temp" id="w-temp">--°</div>
+          <div class="weather-desc">
+            <div class="weather-status" id="w-status">讀取天氣中...</div>
+            <div class="weather-meta" id="w-meta">香港九龍城區</div>
+          </div>
+        </div>
+        <div class="forecast-row clearfix" id="w-forecast">
+          <div class="forecast-item"><div class="fc-day">--</div><div class="fc-temp">--°</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右邊：當月月曆 -->
+    <div class="right-panel">
+      <div class="cal-header" id="cal-header">---- 年 -- 月</div>
+      <table class="cal-table">
+        <thead>
+          <tr>
+            <th class="sun">日</th>
+            <th>一</th>
+            <th>二</th>
+            <th>三</th>
+            <th>四</th>
+            <th>五</th>
+            <th class="sat">六</th>
+          </tr>
+        </thead>
+        <tbody id="cal-body"></tbody>
+      </table>
+
+      <div class="note-box">
+        <strong>小提示：</strong><br>
+        於 Safari 撳「分享」→「加入主畫面」，並於設定將自動鎖定改為「永不」。<br>
+        （晚上 11 點至朝早 7 點自動調暗護眼）
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 純 ES5 寫法，完全相容第一代 iPad Air (iOS 12 Safari)
+    (function () {
+      var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      var WEEK_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
+      var lastDateStr = '';
+
+      function pad2(n) {
+        return (n < 10 ? '0' : '') + n;
+      }
+
+      // 更新時間、問候語、夜間護眼遮罩
+      function updateClock() {
+        var now = new Date();
+        var h = now.getHours();
+        var m = now.getMinutes();
+        var s = now.getSeconds();
+
+        document.getElementById('time-main').innerHTML = pad2(h) + ':' + pad2(m);
+        document.getElementById('time-sec').innerHTML = pad2(s);
+
+        var greet = '你好';
+        if (h >= 5 && h < 12) greet = '早安';
+        else if (h >= 12 && h < 18) greet = '午安';
+        else if (h >= 18 && h < 23) greet = '晚安';
+        else greet = '夜深了';
+        document.getElementById('greeting').innerHTML = greet;
+
+        // 夜間 23:00 - 07:00 自動套上暗色遮罩
+        var overlay = document.getElementById('night-overlay');
+        if (h >= 23 || h < 7) {
+          overlay.style.display = 'block';
+        } else {
+          overlay.style.display = 'none';
+        }
+
+        // 跨日先重新渲染月曆同日期
+        var dateKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+        if (dateKey !== lastDateStr) {
+          lastDateStr = dateKey;
+          updateDate(now);
+          renderCalendar(now);
+        }
+      }
+
+      function updateDate(now) {
+        var y = now.getFullYear();
+        var mo = now.getMonth() + 1;
+        var d = now.getDate();
+        var w = WEEKDAYS[now.getDay()];
+        document.getElementById('date-line').innerHTML = y + '年' + mo + '月' + d + '日 · ' + w;
+
+        // 簡單農曆（利用 iOS 12 支援嘅 Intl，如不支援則自動略過唔報錯）
+        try {
+          if (window.Intl && Intl.DateTimeFormat) {
+            var lunar = new Intl.DateTimeFormat('zh-Hant-HK-u-ca-chinese', {
+              month: 'long',
+              day: 'numeric'
+            }).format(now);
+            document.getElementById('lunar-line').innerHTML = '農曆 ' + lunar;
+          }
+        } catch (e) {
+          document.getElementById('lunar-line').innerHTML = '';
+        }
+      }
+
+      function renderCalendar(now) {
+        var year = now.getFullYear();
+        var month = now.getMonth();
+        var todayDate = now.getDate();
+
+        document.getElementById('cal-header').innerHTML = year + ' 年 ' + (month + 1) + ' 月';
+
+        var firstDay = new Date(year, month, 1).getDay();
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+        var daysInPrev = new Date(year, month, 0).getDate();
+
+        var html = '';
+        var dayCount = 1;
+        var nextMonthDay = 1;
+
+        for (var row = 0; row < 6; row++) {
+          html += '<tr>';
+          for (var col = 0; col < 7; col++) {
+            var cellIndex = row * 7 + col;
+            var cls = '';
+            var label = '';
+
+            if (col === 0) cls += ' sun';
+            if (col === 6) cls += ' sat';
+
+            if (cellIndex < firstDay) {
+              cls += ' other-month';
+              label = daysInPrev - firstDay + cellIndex + 1;
+            } else if (dayCount > daysInMonth) {
+              cls += ' other-month';
+              label = nextMonthDay++;
+            } else {
+              label = dayCount;
+              if (dayCount === todayDate) {
+                cls += ' today';
+              }
+              dayCount++;
+            }
+            html += '<td class="' + cls + '"><span class="day-num">' + label + '</span></td>';
+          }
+          html += '</tr>';
+          if (dayCount > daysInMonth && row >= 4) break;
+        }
+        document.getElementById('cal-body').innerHTML = html;
+      }
+
+      // 天氣代碼轉中文
+      function getWeatherText(code) {
+        if (code === 0) return '晴朗';
+        if (code === 1 || code === 2) return '大致天晴';
+        if (code === 3) return '多雲';
+        if (code >= 45 && code <= 48) return '有霧';
+        if (code >= 51 && code <= 57) return '毛毛雨';
+        if (code >= 61 && code <= 67) return '有雨';
+        if (code >= 80 && code <= 82) return '驟雨';
+        if (code >= 95) return '雷暴';
+        return '陰天';
+      }
+
+      // 使用傳統 XMLHttpRequest 讀取 Open-Meteo (香港九龍城區座標 22.3282, 114.1915)
+      function fetchWeather() {
+        var url = 'https://api.open-meteo.com/v1/forecast?latitude=22.3282&longitude=114.1915&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Asia%2FHong_Kong&forecast_days=5';
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+              try {
+                var data = JSON.parse(xhr.responseText);
+                var cw = data.current_weather;
+                var daily = data.daily;
+
+                document.getElementById('w-temp').innerHTML = Math.round(cw.temperature) + '°';
+                document.getElementById('w-status').innerHTML = getWeatherText(cw.weathercode);
+                document.getElementById('w-meta').innerHTML =
+                  '九龍城區 · 今日 ' + Math.round(daily.temperature_2m_min[0]) + '° / ' + Math.round(daily.temperature_2m_max[0]) + '°';
+
+                var fcHtml = '';
+                for (var i = 0; i < 5; i++) {
+                  var dParts = daily.time[i].split('-');
+                  var dt = new Date(parseInt(dParts[0], 10), parseInt(dParts[1], 10) - 1, parseInt(dParts[2], 10));
+                  var dayName = (i === 0) ? '今日' : '週' + WEEK_SHORT[dt.getDay()];
+                  fcHtml += '<div class="forecast-item">' +
+                    '<div class="fc-day">' + dayName + '</div>' +
+                    '<div class="fc-temp">' + Math.round(daily.temperature_2m_max[i]) + '°</div>' +
+                    '<div class="fc-min">' + Math.round(daily.temperature_2m_min[i]) + '°</div>' +
+                  '</div>';
+                }
+                document.getElementById('w-forecast').innerHTML = fcHtml;
+              } catch (e) {
+                document.getElementById('w-status').innerHTML = '天氣解析失敗';
+              }
+            } else {
+              document.getElementById('w-status').innerHTML = '暫無天氣資料';
+            }
+          }
+        };
+        xhr.onerror = function () {
+          document.getElementById('w-status').innerHTML = '未能連線天氣';
+        };
+        xhr.send();
+      }
+
+      // 防燒印：每 2 分鐘將成個畫面輕微移動幾粒 pixel
+      function pixelShift() {
+        var x = Math.floor(Math.random() * 9) - 4; // -4 到 +4 px
+        var y = Math.floor(Math.random() * 9) - 4;
+        var el = document.getElementById('app-wrapper');
+        el.style.webkitTransform = 'translate(' + x + 'px, ' + y + 'px)';
+        el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+      }
+
+      // 啟動
+      updateClock();
+      fetchWeather();
+      setInterval(updateClock, 1000);
+      setInterval(fetchWeather, 30 * 60 * 1000); // 每 30 分鐘更新天氣
+      setInterval(pixelShift, 2 * 60 * 1000);
+    })();
+  </script>
+</body>
+</html>
