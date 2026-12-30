@@ -10,31 +10,31 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background-color: #0b0e14; color: #f3f4f6; font-family: -apple-system, "PingFang HK", "Helvetica Neue", Helvetica, Arial, sans-serif; }
-    #app-wrapper { width: 100%; height: 100%; padding: 10px 14px; position: relative; transition: transform 2s ease-in-out; }
+    #app-wrapper { width: 100%; height: 100%; padding: 12px 18px; position: relative; transition: transform 2s ease-in-out; }
     .clearfix:after { content: ""; display: table; clear: both; }
-    .left-panel { float: left; width: 57%; height: 100%; padding-right: 12px; border-right: 1px solid rgba(255,255,255,0.1); }
-    .right-panel { float: right; width: 43%; height: 100%; padding-left: 12px; overflow: hidden; }
+    .left-panel { float: left; width: 58%; height: 100%; padding-right: 14px; border-right: 1px solid rgba(255,255,255,0.1); }
+    .right-panel { float: right; width: 42%; height: 100%; padding-left: 14px; }
     .top-bar { font-size: 13px; color: #9ca3af; margin-bottom: 5px; }
     .top-bar .greeting { color: #fbbf24; font-weight: 600; }
     .top-bar .update-time { float: right; font-size: 11px; color: #6b7280; }
     #err-banner { display: none; font-size: 11px; color: #fca5a5; background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.4); border-radius: 6px; padding: 3px 8px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .clock-row { margin-bottom: 8px; }
     .clock-main-col { float: left; width: 52%; }
-    .time-main { font-size: 64px; font-weight: 700; line-height: 0.92; letter-spacing: -2px; color: #ffffff; }
+    .time-main { font-size: 68px; font-weight: 700; line-height: 0.92; letter-spacing: -2px; color: #ffffff; }
     .time-sec { font-size: 20px; color: #9ca3af; margin-left: 4px; }
     .date-line { font-size: 14px; font-weight: 500; color: #e5e7eb; margin-top: 4px; }
     .lunar-line { font-size: 12px; color: #93c5fd; margin-top: 2px; }
-    .world-clocks { float: right; width: 46%; background-color: rgba(255,255,255,0.05); border-radius: 12px; padding: 7px 10px; }
+    .world-clocks { float: right; width: 46%; background-color: rgba(255,255,255,0.05); border-radius: 12px; padding: 7px 11px; }
     .wc-title { font-size: 11px; color: #fbbf24; font-weight: 700; margin-bottom: 4px; }
     .wc-row { font-size: 12px; line-height: 1.5; color: #d1d5db; }
     .wc-city { float: left; }
     .wc-time { float: right; font-weight: 700; color: #ffffff; }
-    .card { background-color: rgba(255,255,255,0.055); border-radius: 13px; padding: 7px 11px; margin-bottom: 6px; }
-    .card-title { font-size: 12px; font-weight: 700; color: #fbbf24; margin-bottom: 3px; }
+    .card { background-color: rgba(255,255,255,0.055); border-radius: 13px; padding: 8px 12px; margin-bottom: 6px; }
+    .card-title { font-size: 12px; font-weight: 700; color: #fbbf24; margin-bottom: 4px; }
     .weather-top { margin-bottom: 5px; }
-    .weather-temp { font-size: 34px; font-weight: 700; color: #ffffff; float: left; line-height: 1; }
-    .weather-desc { float: left; margin-left: 10px; }
-    .weather-status { font-size: 15px; font-weight: 600; color: #fbbf24; }
+    .weather-temp { font-size: 36px; font-weight: 700; color: #ffffff; float: left; line-height: 1; }
+    .weather-desc { float: left; margin-left: 11px; }
+    .weather-status { font-size: 16px; font-weight: 600; color: #fbbf24; }
     .weather-meta { font-size: 11px; color: #9ca3af; margin-top: 2px; }
     .weather-stats { float: right; text-align: right; font-size: 11px; color: #9ca3af; line-height: 1.45; }
     .weather-stats span { color: #f3f4f6; font-weight: 600; }
@@ -52,7 +52,7 @@
     .traffic-list { list-style: none; }
     .traffic-list li { font-size: 11px; color: #fcd34d; line-height: 1.4; padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bus-select { width: 100%; background-color: #1f2937; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; font-size: 11px; padding: 2px 5px; margin-bottom: 3px; }
-    .news-card { height: 170px; overflow: hidden; margin-bottom: 0; }
+    .news-card { height: 174px; overflow: hidden; margin-bottom: 0; }
     .news-header { margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; }
     .news-title { font-size: 13px; font-weight: 700; color: #fbbf24; float: left; line-height: 20px; }
     .news-tabs { float: right; }
@@ -62,79 +62,64 @@
     .news-list li { font-size: 12px; line-height: 1.4; color: #e5e7eb; padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .news-list li:last-child { border-bottom: none; }
     .news-time { font-size: 11px; color: #6b7280; margin-right: 5px; }
-    .cal-header { text-align: center; font-size: 13px; font-weight: 700; color: #ffffff; margin-bottom: 2px; }
+    .cal-header { text-align: center; font-size: 13.5px; font-weight: 700; color: #ffffff; margin-bottom: 2px; }
     .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .cal-table th { font-size: 9px; color: #9ca3af; padding-bottom: 1px; }
+    .cal-table th { font-size: 9.5px; color: #9ca3af; padding-bottom: 1px; }
     .cal-table th.sun { color: #f87171; }
     .cal-table th.sat { color: #60a5fa; }
-    .cal-table td { text-align: center; height: 17px; font-size: 10px; color: #d1d5db; }
+    .cal-table td { text-align: center; height: 18px; font-size: 10.5px; color: #d1d5db; }
     .cal-table td.other-month { color: #374151; }
     .cal-table td.sun { color: #fca5a5; }
     .cal-table td.sat { color: #93c5fd; }
-    .cal-table td span.day-num { display: inline-block; width: 16px; height: 16px; line-height: 16px; border-radius: 8px; }
+    .cal-table td span.day-num { display: inline-block; width: 17px; height: 17px; line-height: 17px; border-radius: 9px; }
     .cal-table td.today span.day-num { background-color: #f59e0b; color: #0b0e14; font-weight: 700; }
-    .fx-col { float: left; width: 52%; min-width: 0; }
-    .sun-col-wrap { float: right; width: 48%; border-left: 1px solid rgba(255,255,255,0.08); padding-left: 6px; min-width: 0; }
-    .fx-rate-main { font-size: 15px; font-weight: 700; color: #34d399; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fx-sub { font-size: 9.5px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fx-rate-main { font-size: 17px; font-weight: 700; color: #34d399; margin-bottom: 1px; }
+    .fx-sub { font-size: 10px; color: #9ca3af; }
     .sun-col { float: left; width: 33.33%; text-align: center; }
-    .sun-label { font-size: 9px; color: #9ca3af; }
-    .sun-val { font-size: 11.5px; font-weight: 700; color: #ffffff; margin-top: 1px; }
-    .ars-row { font-size: 10.5px; color: #e5e7eb; line-height: 1.42; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ars-tag { display: inline-block; width: 34px; font-size: 9px; font-weight: 700; text-align: center; border-radius: 4px; margin-right: 5px; padding: 1px 0; }
+    .sun-label { font-size: 9.5px; color: #9ca3af; }
+    .sun-val { font-size: 12.5px; font-weight: 700; color: #ffffff; margin-top: 1px; }
+    .ars-row { font-size: 10.5px; color: #e5e7eb; line-height: 1.44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ars-tag { display: inline-block; width: 35px; font-size: 9px; font-weight: 700; text-align: center; border-radius: 4px; margin-right: 5px; padding: 1px 0; }
     .ars-last { background-color: rgba(239,68,68,0.22); color: #fca5a5; }
     .ars-next { background-color: rgba(52,211,153,0.2); color: #6ee7b7; }
     .ars-cup { background-color: rgba(96,165,250,0.22); color: #93c5fd; }
     .ars-meta { float: right; font-size: 9.5px; color: #9ca3af; }
     .forecast-item { float: left; width: 20%; text-align: center; }
-    .fc-day { font-size: 9.5px; color: #9ca3af; }
+    .fc-day { font-size: 10px; color: #9ca3af; }
     .fc-cond { font-size: 9px; color: #60a5fa; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fc-temp { font-size: 11px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
-    .fc-min { font-size: 9px; color: #9ca3af; }
+    .fc-temp { font-size: 11.5px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
+    .fc-min { font-size: 9.5px; color: #9ca3af; }
+
+    /* 小寶巡邏中（日曆正下方 · 放大尺寸 + Cute 像素） */
     .cat-card {
       position: relative;
-      height: 112px;
+      height: 118px;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(217,155,156,0.16) 0%, rgba(33,24,29,0.92) 100%);
+      background: linear-gradient(180deg, rgba(244,114,182,0.12) 0%, rgba(28,22,28,0.88) 100%);
       border: 1px solid rgba(255,255,255,0.11);
       cursor: pointer;
     }
-    .cat-hud { position: relative; z-index: 3; font-size: 11px; color: #fce7f3; font-weight: 600; }
-    .cat-picker { display: inline-block; margin-left: 6px; vertical-align: middle; }
-    .cat-btn {
-      display: inline-block;
-      width: 17px;
-      height: 17px;
-      line-height: 16px;
-      text-align: center;
-      font-size: 9.5px;
-      font-weight: 700;
-      margin-right: 2px;
-      border-radius: 5px;
-      background-color: rgba(255,255,255,0.1);
-      color: #e5e7eb;
-    }
-    .cat-btn.active { background-color: #f472b6; color: #18181b; }
+    .cat-hud { position: relative; z-index: 3; font-size: 11.5px; color: #fce7f3; font-weight: 600; }
     .cat-mood {
       float: right;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 600;
       color: #fbcfe8;
       background-color: rgba(244,114,182,0.2);
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 9px;
     }
-    .cat-floor { position: absolute; left: 10px; right: 10px; bottom: 14px; height: 2px; background-color: rgba(255,255,255,0.16); border-radius: 2px; }
+    .cat-floor { position: absolute; left: 10px; right: 10px; bottom: 16px; height: 2px; background-color: rgba(255,255,255,0.16); border-radius: 2px; }
     #pixel-cat-canvas {
       position: absolute;
       left: 0;
-      bottom: 16px;
+      bottom: 18px;
       width: 100%;
-      height: 68px;
+      height: 74px;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
-    .cat-tip { position: absolute; right: 10px; bottom: 2px; font-size: 9px; color: #9ca3af; }
+    .cat-tip { position: absolute; right: 10px; bottom: 3px; font-size: 9.5px; color: #9ca3af; }
     #night-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); pointer-events: none; display: none; z-index: 999; }
   </style>
 </head>
@@ -215,21 +200,14 @@
           <tbody id="cal-body"></tbody>
         </table>
       </div>
-      <div class="card cat-card" id="cat-box" title="撳貓轉表情 · 1-5 揀貓款">
+      <div class="card cat-card" id="cat-box" title="撳一下轉表情">
         <div class="cat-hud clearfix">
-          <span id="cat-name">小寶巡邏中</span>
-          <span class="cat-picker" id="cat-picker">
-            <span class="cat-btn active" data-cat="0">1</span>
-            <span class="cat-btn" data-cat="1">2</span>
-            <span class="cat-btn" data-cat="2">3</span>
-            <span class="cat-btn" data-cat="3">4</span>
-            <span class="cat-btn" data-cat="4">5</span>
-          </span>
+          <span>小寶巡邏中</span>
           <span class="cat-mood" id="cat-mood">萌萌巡邏</span>
         </div>
         <div class="cat-floor"></div>
-        <canvas id="pixel-cat-canvas" width="320" height="68"></canvas>
-        <div class="cat-tip">1-5 揀貓 · 撳貓轉表情</div>
+        <canvas id="pixel-cat-canvas" width="320" height="74"></canvas>
+        <div class="cat-tip">撳小寶轉表情</div>
       </div>
       <div class="card">
         <div class="card-title">Arsenal 阿仙奴（全賽事）</div>
@@ -239,12 +217,12 @@
         <div class="ars-row clearfix"><span class="ars-tag ars-cup">足總</span>布拉德福德 vs 阿仙奴<span class="ars-meta">01/09 03:45</span></div>
       </div>
       <div class="card clearfix">
-        <div class="fx-col">
+        <div style="float:left; width:56%;">
           <div class="card-title">匯率 · JPY → HKD</div>
           <div class="fx-rate-main" id="fx-main">100 JPY = -- HKD</div>
           <div class="fx-sub" id="fx-sub">1,000 JPY ≈ -- HKD</div>
         </div>
-        <div class="sun-col-wrap">
+        <div style="float:right; width:44%; border-left:1px solid rgba(255,255,255,0.08); padding-left:8px;">
           <div class="card-title">日照 · 九龍城</div>
           <div class="clearfix">
             <div class="sun-col"><div class="sun-label">日出</div><div class="sun-val" id="w-sunrise">--:--</div></div>
@@ -256,7 +234,7 @@
       <div class="card clearfix" id="w-forecast">
         <div class="forecast-item"><div class="fc-day">--</div><div class="fc-temp">--°</div></div>
       </div>
-      <div style="font-size:9.5px; color:#6b7280; text-align:center;">23:00–07:00 自動調暗 · 防燒印位移已啟用</div>
+      <div class="tip-text" style="font-size:9.5px; color:#6b7280; text-align:center;">23:00–07:00 自動調暗 · 防燒印位移已啟用</div>
     </div>
   </div>
   <script>
@@ -498,7 +476,9 @@
         if (!items || items.length === 0) {
           if (newsCache[cat] && newsCache[cat].length > 0) items = newsCache[cat];
           else { listEl.innerHTML = '<li class="t-row">暫無即時新聞（稍後自動重試）</li>'; return; }
-        } else { newsCache[cat] = items; }
+        } else {
+          newsCache[cat] = items;
+        }
         var html = '', count = Math.min(items.length, 5);
         for (var i = 0; i < count; i++) {
           var item = items[i], timeStr = '';
@@ -517,8 +497,11 @@
         else listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
         var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.local;
         getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl), function (data) {
-          if (data && data.status === 'ok' && data.items && data.items.length > 0) renderNewsItems(cat, data.items);
-          else fetchNewsFallback(cat, feedUrl);
+          if (data && data.status === 'ok' && data.items && data.items.length > 0) {
+            renderNewsItems(cat, data.items);
+          } else {
+            fetchNewsFallback(cat, feedUrl);
+          }
         }, function () { fetchNewsFallback(cat, feedUrl); }, 6500);
       }
       function fetchNewsFallback(cat, feedUrl) {
@@ -543,16 +526,9 @@
         } catch (e) {}
       }
 
-      var CAT_SKINS = [
-        { name: '小寶巡邏中', outline: '#292524', body: '#fffbeb', stripe: '#78716c', belly: '#e7e5e4', earIn: '#fda4af', eye: '#84cc16', cheek: '#fb7185', collar: '#f472b6', bell: '#facc15' },
-        { name: '薑黃巡邏中', outline: '#292524', body: '#d97706', stripe: '#92400e', belly: '#fef3c7', earIn: '#fbcfe8', eye: '#f59e0b', cheek: '#fb7185', collar: '#34d399', bell: '#fde047' },
-        { name: '灰短巡邏中', outline: '#1e293b', body: '#64748b', stripe: '#334155', belly: '#f1f5f9', earIn: '#fbcfe8', eye: '#fb923c', cheek: '#f472b6', collar: '#60a5fa', bell: '#fde047' },
-        { name: '暹羅巡邏中', outline: '#292524', body: '#e7d5be', stripe: '#451a03', belly: '#d6c0a5', earIn: '#fda4af', eye: '#38bdf8', cheek: '#fb7185', collar: '#fb7185', bell: '#fde047' },
-        { name: '夜貓巡邏中', outline: '#09090b', body: '#27272a', stripe: '#18181b', belly: '#3f3f46', earIn: '#be185d', eye: '#a3e635', cheek: '#e11d48', collar: '#c084fc', bell: '#facc15' }
-      ];
-      var catSkinIdx = 0;
+      // Cute 像素小寶（參考圖4萌感 + 小寶白底虎斑／粉紅頸圈／金鈴鐺）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
-      var pxCtx = (pxCanvas && pxCanvas.getContext) ? pxCanvas.getContext('2d') : null;
+      var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
       var catX = 16, catDir = 1, catFrame = 0, moodIdx = 0, tick = 0;
       var MOODS = [
         { label: '萌萌巡邏', eyes: 'cute',  mouth: 'cat' },
@@ -560,6 +536,154 @@
         { label: '放空發呆', eyes: 'wide',  mouth: 'o' },
         { label: '半夢半醒', eyes: 'sleep', mouth: 'flat' }
       ];
-      function pxRect(ctx, x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-      function drawPixelCat(ctx, x, y, dir, frame, mood, skin) {
+      function pxRect(ctx, x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+      function drawCuteXiaoBao(ctx, x, y, dir, frame, mood) {
+        var O = '#292524'; // 深啡像素外框
+        var W = '#fffbeb'; // 奶白底
+        var G = '#78716c'; // 灰啡虎斑
+        var P = '#f472b6'; // 粉紅頸圈
+        var B = '#facc15'; // 金鈴鐺
+        var E = '#84cc16'; // 綠眼珠
+        var R = '#fb7185'; // 腮紅
+        var N = '#fda4af'; // 粉紅鼻
+
         ctx.save();
+        if (dir === -1) {
+          ctx.translate(x + 68, y);
+          ctx.scale(-1, 1);
+          x = 0; y = 0;
+        }
+
+        // 可愛翹尾
+        var tw = (frame % 2 === 0) ? 0 : -3;
+        pxRect(ctx, x + 2,  y + 24 + tw, 6, 6, O);
+        pxRect(ctx, x + 4,  y + 26 + tw, 4, 4, G);
+        pxRect(ctx, x + 8,  y + 32, 8, 6, O);
+        pxRect(ctx, x + 10, y + 34, 6, 4, G);
+
+        // 圓潤小身體
+        pxRect(ctx, x + 15, y + 29, 28, 17, O);
+        pxRect(ctx, x + 17, y + 31, 24, 13, W);
+        pxRect(ctx, x + 22, y + 31, 5, 8, G);
+        pxRect(ctx, x + 31, y + 31, 5, 9, G);
+
+        // 4 隻短肥小腳
+        var a = (frame % 2 === 0) ? 0 : 2;
+        var b = (frame % 2 === 0) ? 2 : 0;
+        pxRect(ctx, x + 17, y + 44 + a, 6, 7 - a, O);
+        pxRect(ctx, x + 18, y + 45 + a, 4, 5 - a, W);
+        pxRect(ctx, x + 25, y + 44 + b, 6, 7 - b, O);
+        pxRect(ctx, x + 26, y + 45 + b, 4, 5 - b, '#e7e5e4');
+        pxRect(ctx, x + 35, y + 44 + b, 6, 7 - b, O);
+        pxRect(ctx, x + 36, y + 45 + b, 4, 5 - b, W);
+
+        // 粉紅頸圈＋金鈴鐺
+        pxRect(ctx, x + 35, y + 39, 18, 4, O);
+        pxRect(ctx, x + 36, y + 40, 16, 2, P);
+        pxRect(ctx, x + 45, y + 43, 6, 6, O);
+        pxRect(ctx, x + 46, y + 44, 4, 4, B);
+
+        // 大頭萌感（白底＋虎斑額紋）
+        pxRect(ctx, x + 34, y + 10, 28, 25, O);
+        pxRect(ctx, x + 36, y + 12, 24, 21, W);
+        pxRect(ctx, x + 37, y + 12, 10, 8, G);
+        pxRect(ctx, x + 51, y + 12, 9, 7, G);
+        pxRect(ctx, x + 47, y + 12, 4, 6, W);
+
+        // 圓耳仔
+        pxRect(ctx, x + 35, y + 4, 8, 8, O);
+        pxRect(ctx, x + 37, y + 6, 4, 5, G);
+        pxRect(ctx, x + 38, y + 8, 2, 2, N);
+        pxRect(ctx, x + 53, y + 4, 8, 8, O);
+        pxRect(ctx, x + 55, y + 6, 4, 5, G);
+        pxRect(ctx, x + 56, y + 8, 2, 2, N);
+
+        // 腮紅
+        pxRect(ctx, x + 39, y + 25, 4, 2, R);
+        pxRect(ctx, x + 54, y + 25, 4, 2, R);
+
+        // 粉紅鼻
+        pxRect(ctx, x + 48, y + 24, 4, 2, N);
+
+        // 眼睛
+        if (mood.eyes === 'happy') {
+          pxRect(ctx, x + 41, y + 21, 5, 2, O);
+          pxRect(ctx, x + 52, y + 21, 5, 2, O);
+        } else if (mood.eyes === 'sleep') {
+          pxRect(ctx, x + 41, y + 22, 5, 1, '#78716c');
+          pxRect(ctx, x + 52, y + 22, 5, 1, '#78716c');
+        } else if (mood.eyes === 'wide') {
+          pxRect(ctx, x + 41, y + 18, 6, 6, O);
+          pxRect(ctx, x + 42, y + 19, 4, 4, E);
+          pxRect(ctx, x + 44, y + 19, 2, 2, '#ffffff');
+          pxRect(ctx, x + 52, y + 18, 6, 6, O);
+          pxRect(ctx, x + 53, y + 19, 4, 4, E);
+          pxRect(ctx, x + 55, y + 19, 2, 2, '#ffffff');
+        } else {
+          pxRect(ctx, x + 41, y + 19, 5, 5, O);
+          pxRect(ctx, x + 42, y + 20, 3, 3, E);
+          pxRect(ctx, x + 44, y + 20, 1, 1, '#ffffff');
+          pxRect(ctx, x + 52, y + 19, 5, 5, O);
+          pxRect(ctx, x + 53, y + 20, 3, 3, E);
+          pxRect(ctx, x + 55, y + 20, 1, 1, '#ffffff');
+        }
+
+        // 嘴巴
+        if (mood.mouth === 'o') {
+          pxRect(ctx, x + 48, y + 27, 3, 3, O);
+          pxRect(ctx, x + 49, y + 28, 1, 1, N);
+        } else if (mood.mouth === 'open') {
+          pxRect(ctx, x + 47, y + 27, 5, 3, O);
+          pxRect(ctx, x + 48, y + 28, 3, 2, N);
+        } else if (mood.mouth === 'flat') {
+          pxRect(ctx, x + 47, y + 28, 5, 1, O);
+        } else {
+          pxRect(ctx, x + 46, y + 27, 3, 1, O);
+          pxRect(ctx, x + 50, y + 27, 3, 1, O);
+        }
+
+        ctx.restore();
+      }
+      function updateMoodLabel() {
+        var m = MOODS[moodIdx % MOODS.length];
+        document.getElementById('cat-mood').innerHTML = m.label;
+      }
+      document.getElementById('cat-box').onclick = function () {
+        moodIdx++;
+        updateMoodLabel();
+      };
+      function animatePixelCat() {
+        try {
+          if (!pxCtx || !pxCanvas) return;
+          var mood = MOODS[moodIdx % MOODS.length];
+          var maxX = pxCanvas.width - 74;
+          var speed = (mood.eyes === 'sleep') ? 0.45 : 1.35;
+          catX += catDir * speed;
+          if (catX >= maxX) { catX = maxX; catDir = -1; }
+          if (catX <= 6) { catX = 6; catDir = 1; }
+          tick++;
+          if (tick % 6 === 0) catFrame++;
+          if (tick % 240 === 0) { moodIdx = (moodIdx + 1) % MOODS.length; updateMoodLabel(); }
+          pxCtx.clearRect(0, 0, pxCanvas.width, pxCanvas.height);
+          var bob = (catFrame % 2 === 0) ? 0 : -2;
+          drawCuteXiaoBao(pxCtx, catX, 10 + bob, catDir, catFrame, mood);
+        } catch (e) {}
+      }
+
+      updateMoodLabel();
+      updateClock(); fetchWeather(); fetchFx(); fetchMtr(); fetchTraffic();
+      loadKmbDirection('outbound', 'kmb-out-select', 'kmb-out-data', '愛民');
+      loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
+      fetchNews(currentCat);
+      setInterval(updateClock, 1000);
+      setInterval(animatePixelCat, 70);
+      setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
+      setInterval(function () { fetchWeather(); fetchFx(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
+      setInterval(pixelShift, 120000);
+    })();
+  </script>
+</body>
+</html>
