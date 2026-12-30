@@ -90,28 +90,36 @@
     .fc-temp { font-size: 12px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
     .fc-min { font-size: 10px; color: #9ca3af; }
 
-    /* 小寶巡邏中（日曆正下方） */
+    /* 小寶巡邏中（日曆正下方 · 像素風格） */
     .cat-card {
       position: relative;
       height: 102px;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(244,114,182,0.06) 0%, rgba(15,23,42,0.78) 100%);
-      border: 1px solid rgba(255,255,255,0.09);
+      background: linear-gradient(180deg, rgba(217,155,156,0.14) 0%, rgba(28,22,26,0.86) 100%);
+      border: 1px solid rgba(255,255,255,0.1);
       cursor: pointer;
     }
-    .cat-hud { position: relative; z-index: 3; font-size: 11px; color: #f8fafc; font-weight: 600; }
+    .cat-hud { position: relative; z-index: 3; font-size: 11px; color: #fce7f3; font-weight: 600; }
     .cat-mood {
       float: right;
       font-size: 10px;
       font-weight: 500;
       color: #fbcfe8;
-      background-color: rgba(244,114,182,0.16);
+      background-color: rgba(244,114,182,0.18);
       padding: 1px 7px;
       border-radius: 9px;
     }
-    .cat-floor { position: absolute; left: 0; right: 0; bottom: 12px; height: 1px; background-color: rgba(255,255,255,0.14); }
-    #cat-stage { position: absolute; left: 14px; bottom: 12px; width: 92px; height: 64px; z-index: 2; }
-    .cat-tip { position: absolute; right: 10px; bottom: 2px; font-size: 9px; color: #6b7280; }
+    .cat-floor { position: absolute; left: 0; right: 0; bottom: 13px; height: 2px; background-color: rgba(255,255,255,0.14); }
+    #pixel-cat-canvas {
+      position: absolute;
+      left: 0;
+      bottom: 15px;
+      width: 100%;
+      height: 60px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .cat-tip { position: absolute; right: 10px; bottom: 2px; font-size: 9px; color: #9ca3af; }
     #night-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); pointer-events: none; display: none; z-index: 999; }
   </style>
 </head>
@@ -198,43 +206,7 @@
           <span class="cat-mood" id="cat-mood">睥睨巡邏</span>
         </div>
         <div class="cat-floor"></div>
-        <div id="cat-stage">
-          <!-- 參考照片：白底虎斑、粉紅頸圈＋金鈴鐺、慵懶眼神 -->
-          <svg id="cat-svg" viewBox="0 0 108 74" width="92" height="64" xmlns="http://www.w3.org/2000/svg">
-            <g id="cat-flip" transform="translate(0,0)">
-              <path id="cat-tail" d="M 22 48 Q 7 40 12 27" fill="none" stroke="#6b645c" stroke-width="6" stroke-linecap="round"/>
-              <ellipse cx="46" cy="48" rx="25" ry="13" fill="#f8fafc"/>
-              <path d="M 33 39 Q 36 47 33 56 M 43 37 Q 46 48 43 59 M 53 39 Q 55 47 53 56" stroke="#78716c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-              <rect id="leg-b1" x="26" y="54" width="7" height="12" rx="3.5" fill="#f1f5f9"/>
-              <rect id="leg-b2" x="35" y="54" width="7" height="12" rx="3.5" fill="#e2e8f0"/>
-              <rect id="leg-f1" x="54" y="54" width="7" height="12" rx="3.5" fill="#ffffff"/>
-              <rect id="leg-f2" x="63" y="54" width="7" height="12" rx="3.5" fill="#f1f5f9"/>
-              <!-- 粉紅頸圈＋金鈴鐺 -->
-              <path d="M 59 43 Q 72 47 83 41" fill="none" stroke="#e5a9a9" stroke-width="4.2" stroke-linecap="round"/>
-              <circle cx="75" cy="47" r="3.6" fill="#eab308"/>
-              <circle cx="75" cy="47" r="1.1" fill="#fef08a"/>
-              <!-- 頭 -->
-              <circle cx="72" cy="31" r="16" fill="#f8fafc"/>
-              <!-- 虎斑額紋 -->
-              <path d="M 67 16 L 69 23 M 72 15 L 72 24 M 77 16 L 75 23" stroke="#78716c" stroke-width="2.4" stroke-linecap="round"/>
-              <!-- 耳朵 -->
-              <polygon points="58,22 61,7 71,18" fill="#857c74"/>
-              <polygon points="61,20 63,11 69,18" fill="#fbcfe8"/>
-              <polygon points="73,18 85,8 83,23" fill="#857c74"/>
-              <polygon points="75,18 82,12 81,21" fill="#fbcfe8"/>
-              <!-- 粉紅鼻 -->
-              <polygon points="77,33 74.5,35.8 79.5,35.8" fill="#f9a8d4"/>
-              <path id="cat-mouth" d="M 77 35.8 Q 74.5 38.5 72 37 M 77 35.8 Q 79.5 38.5 82 37" fill="none" stroke="#475569" stroke-width="1.4" stroke-linecap="round"/>
-              <!-- 眼睛（可切換表情） -->
-              <g id="cat-eyes">
-                <path d="M 65 30 Q 69 28 73 30 Q 69 33 65 30 Z" fill="#4d7c0f"/>
-                <rect x="68.3" y="29" width="1.4" height="3" rx="0.7" fill="#0f172a"/>
-                <path d="M 76 30 Q 80 28 84 30 Q 80 33 76 30 Z" fill="#4d7c0f"/>
-                <rect x="79.3" y="29" width="1.4" height="3" rx="0.7" fill="#0f172a"/>
-              </g>
-            </g>
-          </svg>
-        </div>
+        <canvas id="pixel-cat-canvas" width="240" height="48"></canvas>
         <div class="cat-tip">撳小寶轉表情</div>
       </div>
       <div class="card">
@@ -508,73 +480,133 @@
         } catch (e) {}
       }
 
-      // 小寶巡邏動畫（純 ES5）
-      var catX = 14, catDir = 1, catStep = 0, moodIdx = 0, blinkTimer = 0;
+      // 像素小寶（參考圖1+2花色/頸圈/鈴鐺 + 圖3像素風格）
+      var pxCanvas = document.getElementById('pixel-cat-canvas');
+      var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
+      var catX = 12, catDir = 1, catFrame = 0, moodIdx = 0, tick = 0;
       var MOODS = [
         { label: '睥睨巡邏', eyes: 'sideeye', mouth: 'flat' },
         { label: '叮噹響起', eyes: 'happy',   mouth: 'cat' },
         { label: '放空發呆', eyes: 'wide',    mouth: 'o' },
         { label: '半夢半醒', eyes: 'sleep',   mouth: 'flat' }
       ];
-      function applyCatMood() {
-        try {
-          var m = MOODS[moodIdx % MOODS.length];
-          document.getElementById('cat-mood').innerHTML = m.label;
-          var eyesEl = document.getElementById('cat-eyes');
-          var mouthEl = document.getElementById('cat-mouth');
-          if (m.eyes === 'happy') {
-            eyesEl.innerHTML = '<path d="M 65 30 Q 69 26 73 30" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/><path d="M 76 30 Q 80 26 84 30" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>';
-          } else if (m.eyes === 'sleep') {
-            eyesEl.innerHTML = '<path d="M 65 31 L 73 31" stroke="#475569" stroke-width="2" stroke-linecap="round"/><path d="M 76 31 L 84 31" stroke="#475569" stroke-width="2" stroke-linecap="round"/>';
-          } else if (m.eyes === 'wide') {
-            eyesEl.innerHTML = '<circle cx="69" cy="30" r="3.3" fill="#4d7c0f"/><circle cx="69" cy="30" r="1.4" fill="#0f172a"/><circle cx="80" cy="30" r="3.3" fill="#4d7c0f"/><circle cx="80" cy="30" r="1.4" fill="#0f172a"/>';
-          } else {
-            eyesEl.innerHTML = '<path d="M 65 30 Q 69 28 73 30 Q 69 33 65 30 Z" fill="#4d7c0f"/><rect x="68.3" y="29" width="1.4" height="3" rx="0.7" fill="#0f172a"/><path d="M 76 30 Q 80 28 84 30 Q 80 33 76 30 Z" fill="#4d7c0f"/><rect x="79.3" y="29" width="1.4" height="3" rx="0.7" fill="#0f172a"/>';
-          }
-          if (m.mouth === 'o') {
-            mouthEl.setAttribute('d', 'M 77 36.2 A 2 2.2 0 1 0 77.1 36.2 Z');
-          } else if (m.mouth === 'flat') {
-            mouthEl.setAttribute('d', 'M 74.5 37.2 L 79.5 37.2');
-          } else {
-            mouthEl.setAttribute('d', 'M 77 35.8 Q 74.5 38.5 72 37 M 77 35.8 Q 79.5 38.5 82 37');
-          }
-        } catch (e) {}
+      function pxRect(ctx, x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
       }
-      document.getElementById('cat-box').onclick = function () { moodIdx++; applyCatMood(); };
-      function animateCat() {
+      function drawPixelXiaoBao(ctx, x, y, dir, frame, mood) {
+        var W = '#f8fafc', G = '#6d665f', D = '#3f3a36', P = '#e5989b', B = '#eab308', E = '#65a30d', N = '#f9a8d4';
+        ctx.save();
+        if (dir === -1) {
+          ctx.translate(x + 48, y);
+          ctx.scale(-1, 1);
+          x = 0; y = 0;
+        }
+        // 外框感像素尾巴（擺動）
+        var tailLift = (frame % 2 === 0) ? 0 : -2;
+        pxRect(ctx, x + 2,  y + 18 + tailLift, 4, 4, D);
+        pxRect(ctx, x + 4,  y + 22 + tailLift, 4, 4, G);
+        pxRect(ctx, x + 8,  y + 25, 6, 4, G);
+
+        // 身體（白底＋灰啡虎斑）
+        pxRect(ctx, x + 14, y + 20, 22, 12, W);
+        pxRect(ctx, x + 18, y + 20, 4, 6, G);
+        pxRect(ctx, x + 25, y + 20, 4, 7, G);
+        pxRect(ctx, x + 31, y + 21, 3, 5, G);
+        pxRect(ctx, x + 14, y + 19, 22, 2, D);
+
+        // 像素腳步動畫
+        var legA = (frame % 2 === 0) ? 0 : 2;
+        var legB = (frame % 2 === 0) ? 2 : 0;
+        pxRect(ctx, x + 15, y + 32 + legA, 4, 5 - legA, W);
+        pxRect(ctx, x + 21, y + 32 + legB, 4, 5 - legB, '#e2e8f0');
+        pxRect(ctx, x + 29, y + 32 + legB, 4, 5 - legB, W);
+        pxRect(ctx, x + 34, y + 32 + legA, 4, 5 - legA, '#e2e8f0');
+
+        // 粉紅頸圈＋金鈴鐺
+        pxRect(ctx, x + 28, y + 28, 12, 3, P);
+        pxRect(ctx, x + 35, y + 31, 4, 4, B);
+
+        // 頭（白底＋虎斑額紋）
+        pxRect(ctx, x + 27, y + 9, 17, 15, W);
+        pxRect(ctx, x + 28, y + 9, 8, 6, G);
+        pxRect(ctx, x + 38, y + 9, 6, 5, G);
+        pxRect(ctx, x + 35, y + 9, 2, 4, D);
+
+        // 耳朵
+        pxRect(ctx, x + 28, y + 4, 5, 5, G);
+        pxRect(ctx, x + 30, y + 6, 2, 2, N);
+        pxRect(ctx, x + 39, y + 4, 5, 5, G);
+        pxRect(ctx, x + 41, y + 6, 2, 2, N);
+
+        // 粉紅鼻
+        pxRect(ctx, x + 39, y + 18, 3, 2, N);
+
+        // 表情眼睛
+        if (mood.eyes === 'happy') {
+          pxRect(ctx, x + 32, y + 15, 4, 1, D);
+          pxRect(ctx, x + 40, y + 15, 4, 1, D);
+        } else if (mood.eyes === 'sleep') {
+          pxRect(ctx, x + 32, y + 16, 4, 1, '#94a3b8');
+          pxRect(ctx, x + 40, y + 16, 4, 1, '#94a3b8');
+        } else if (mood.eyes === 'wide') {
+          pxRect(ctx, x + 32, y + 13, 4, 4, E);
+          pxRect(ctx, x + 33, y + 14, 2, 2, '#0f172a');
+          pxRect(ctx, x + 40, y + 13, 4, 4, E);
+          pxRect(ctx, x + 41, y + 14, 2, 2, '#0f172a');
+        } else {
+          // 招牌睥睨
+          pxRect(ctx, x + 32, y + 15, 4, 2, E);
+          pxRect(ctx, x + 33, y + 15, 1, 2, '#0f172a');
+          pxRect(ctx, x + 40, y + 15, 4, 2, E);
+          pxRect(ctx, x + 41, y + 15, 1, 2, '#0f172a');
+        }
+
+        // 嘴巴
+        if (mood.mouth === 'o') {
+          pxRect(ctx, x + 39, y + 21, 2, 2, '#0f172a');
+        } else if (mood.mouth === 'cat') {
+          pxRect(ctx, x + 37, y + 21, 2, 1, D);
+          pxRect(ctx, x + 41, y + 21, 2, 1, D);
+        } else {
+          pxRect(ctx, x + 38, y + 21, 4, 1, D);
+        }
+
+        ctx.restore();
+      }
+      function updateMoodLabel() {
+        var m = MOODS[moodIdx % MOODS.length];
+        document.getElementById('cat-mood').innerHTML = m.label;
+      }
+      document.getElementById('cat-box').onclick = function () {
+        moodIdx++;
+        updateMoodLabel();
+      };
+      function animatePixelCat() {
         try {
-          var box = document.getElementById('cat-box');
-          var stage = document.getElementById('cat-stage');
-          var flip = document.getElementById('cat-flip');
-          var maxX = Math.max(40, (box.clientWidth || 320) - 106);
-          var speed = (MOODS[moodIdx % MOODS.length].eyes === 'sleep') ? 0.12 : 0.55;
+          if (!pxCtx || !pxCanvas) return;
+          var mood = MOODS[moodIdx % MOODS.length];
+          var maxX = pxCanvas.width - 54;
+          var speed = (mood.eyes === 'sleep') ? 0.4 : 1.3;
           catX += catDir * speed;
           if (catX >= maxX) { catX = maxX; catDir = -1; }
-          if (catX <= 10) { catX = 10; catDir = 1; }
-          catStep += (speed > 0.3 ? 0.22 : 0.08);
-          var bob = Math.abs(Math.sin(catStep)) * (speed > 0.3 ? 2 : 0.5);
-          stage.style.left = Math.round(catX) + 'px';
-          stage.style.bottom = Math.round(12 + bob) + 'px';
-          flip.setAttribute('transform', catDir === -1 ? 'translate(108,0) scale(-1,1)' : 'translate(0,0) scale(1,1)');
-          var swing = Math.sin(catStep) * 3.5;
-          document.getElementById('leg-f1').setAttribute('y', 54 + swing);
-          document.getElementById('leg-f2').setAttribute('y', 54 - swing);
-          document.getElementById('leg-b1').setAttribute('y', 54 - swing);
-          document.getElementById('leg-b2').setAttribute('y', 54 + swing);
-          var tailWave = Math.sin(catStep * 0.7) * 8;
-          document.getElementById('cat-tail').setAttribute('d', 'M 22 48 Q 7 ' + (40 + tailWave * 0.4) + ' ' + (12 + tailWave * 0.3) + ' ' + (27 - tailWave * 0.5));
-          blinkTimer++;
-          if (blinkTimer % 280 === 0) { moodIdx = (moodIdx + 1) % MOODS.length; applyCatMood(); }
+          if (catX <= 4) { catX = 4; catDir = 1; }
+          tick++;
+          if (tick % 6 === 0) catFrame++;
+          if (tick % 240 === 0) { moodIdx = (moodIdx + 1) % MOODS.length; updateMoodLabel(); }
+          pxCtx.clearRect(0, 0, pxCanvas.width, pxCanvas.height);
+          var bob = (catFrame % 2 === 0) ? 0 : -1;
+          drawPixelXiaoBao(pxCtx, catX, 6 + bob, catDir, catFrame, mood);
         } catch (e) {}
       }
 
-      applyCatMood();
+      updateMoodLabel();
       updateClock(); fetchWeather(); fetchFx(); fetchMtr(); fetchTraffic();
       loadKmbDirection('outbound', 'kmb-out-select', 'kmb-out-data', '愛民');
       loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
       fetchNews(currentCat);
       setInterval(updateClock, 1000);
-      setInterval(animateCat, 55);
+      setInterval(animatePixelCat, 70);
       setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
       setInterval(function () { fetchWeather(); fetchFx(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
       setInterval(pixelShift, 120000);
