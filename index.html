@@ -10,76 +10,81 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background-color: #0b0e14; color: #f3f4f6; font-family: -apple-system, "PingFang HK", "Helvetica Neue", Helvetica, Arial, sans-serif; }
-    #app-wrapper { width: 100%; height: 100%; padding: 14px 20px; position: relative; transition: transform 2s ease-in-out; }
+    #app-wrapper { width: 100%; height: 100%; padding: 12px 18px; position: relative; transition: transform 2s ease-in-out; }
     .clearfix:after { content: ""; display: table; clear: both; }
-    .left-panel { float: left; width: 58%; height: 100%; padding-right: 16px; border-right: 1px solid rgba(255,255,255,0.1); }
-    .right-panel { float: right; width: 42%; height: 100%; padding-left: 16px; }
-    .top-bar { font-size: 14px; color: #9ca3af; margin-bottom: 6px; }
+    .left-panel { float: left; width: 58%; height: 100%; padding-right: 14px; border-right: 1px solid rgba(255,255,255,0.1); }
+    .right-panel { float: right; width: 42%; height: 100%; padding-left: 14px; }
+    .top-bar { font-size: 13px; color: #9ca3af; margin-bottom: 5px; }
     .top-bar .greeting { color: #fbbf24; font-weight: 600; }
     .top-bar .update-time { float: right; font-size: 11px; color: #6b7280; }
-    .clock-row { margin-bottom: 10px; }
+    .clock-row { margin-bottom: 8px; }
     .clock-main-col { float: left; width: 52%; }
-    .time-main { font-size: 74px; font-weight: 700; line-height: 0.92; letter-spacing: -2px; color: #ffffff; }
-    .time-sec { font-size: 22px; color: #9ca3af; margin-left: 4px; }
-    .date-line { font-size: 15px; font-weight: 500; color: #e5e7eb; margin-top: 5px; }
+    .time-main { font-size: 68px; font-weight: 700; line-height: 0.92; letter-spacing: -2px; color: #ffffff; }
+    .time-sec { font-size: 20px; color: #9ca3af; margin-left: 4px; }
+    .date-line { font-size: 14px; font-weight: 500; color: #e5e7eb; margin-top: 4px; }
     .lunar-line { font-size: 12px; color: #93c5fd; margin-top: 2px; }
-    .world-clocks { float: right; width: 46%; background-color: rgba(255,255,255,0.05); border-radius: 12px; padding: 8px 12px; }
-    .wc-title { font-size: 11px; color: #fbbf24; font-weight: 700; margin-bottom: 5px; }
-    .wc-row { font-size: 13px; line-height: 1.55; color: #d1d5db; }
+    .world-clocks { float: right; width: 46%; background-color: rgba(255,255,255,0.05); border-radius: 12px; padding: 7px 11px; }
+    .wc-title { font-size: 11px; color: #fbbf24; font-weight: 700; margin-bottom: 4px; }
+    .wc-row { font-size: 12px; line-height: 1.5; color: #d1d5db; }
     .wc-city { float: left; }
     .wc-time { float: right; font-weight: 700; color: #ffffff; }
-    .card { background-color: rgba(255,255,255,0.055); border-radius: 14px; padding: 11px 14px; margin-bottom: 10px; }
-    .card-title { font-size: 13px; font-weight: 700; color: #fbbf24; margin-bottom: 7px; }
-    .weather-top { margin-bottom: 7px; }
-    .weather-temp { font-size: 38px; font-weight: 700; color: #ffffff; float: left; line-height: 1; }
-    .weather-desc { float: left; margin-left: 12px; }
-    .weather-status { font-size: 17px; font-weight: 600; color: #fbbf24; }
+    .card { background-color: rgba(255,255,255,0.055); border-radius: 13px; padding: 9px 13px; margin-bottom: 8px; }
+    .card-title { font-size: 12px; font-weight: 700; color: #fbbf24; margin-bottom: 5px; }
+    .weather-top { margin-bottom: 6px; }
+    .weather-temp { font-size: 36px; font-weight: 700; color: #ffffff; float: left; line-height: 1; }
+    .weather-desc { float: left; margin-left: 11px; }
+    .weather-status { font-size: 16px; font-weight: 600; color: #fbbf24; }
     .weather-meta { font-size: 11px; color: #9ca3af; margin-top: 2px; }
-    .weather-stats { float: right; text-align: right; font-size: 11px; color: #9ca3af; line-height: 1.5; }
+    .weather-stats { float: right; text-align: right; font-size: 11px; color: #9ca3af; line-height: 1.45; }
     .weather-stats span { color: #f3f4f6; font-weight: 600; }
-    .hourly-item { float: left; width: 16.66%; text-align: center; padding: 4px 2px; border-radius: 8px; background-color: rgba(255,255,255,0.04); }
-    .hr-time { font-size: 11px; color: #d1d5db; font-weight: 600; }
+    .hourly-item { float: left; width: 16.66%; text-align: center; padding: 3px 2px; border-radius: 7px; background-color: rgba(255,255,255,0.04); }
+    .hr-time { font-size: 10px; color: #d1d5db; font-weight: 600; }
     .hr-cond { font-size: 10px; color: #fbbf24; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hr-temp { font-size: 13px; font-weight: 700; color: #ffffff; margin-top: 1px; }
+    .hr-temp { font-size: 12px; font-weight: 700; color: #ffffff; margin-top: 1px; }
     .hr-rain { font-size: 10px; color: #60a5fa; }
     .transit-col-left { float: left; width: 44%; padding-right: 10px; border-right: 1px solid rgba(255,255,255,0.08); }
     .transit-col-right { float: right; width: 54%; padding-left: 6px; }
-    .t-sub { font-size: 11px; color: #93c5fd; font-weight: 600; margin-bottom: 3px; }
-    .t-row { font-size: 12px; color: #e5e7eb; line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-sub { font-size: 11px; color: #93c5fd; font-weight: 600; margin-bottom: 2px; }
+    .t-row { font-size: 12px; color: #e5e7eb; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .t-min { color: #34d399; font-weight: 700; float: right; }
     .bus-select { width: 100%; background-color: #1f2937; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; font-size: 11px; padding: 2px 5px; margin-bottom: 3px; }
-    .news-card { height: 138px; overflow: hidden; margin-bottom: 0; }
+    .news-card { height: 178px; overflow: hidden; margin-bottom: 0; }
     .news-header { margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; }
     .news-title { font-size: 13px; font-weight: 700; color: #fbbf24; float: left; line-height: 20px; }
     .news-tabs { float: right; }
     .news-tab { display: inline-block; font-size: 11px; padding: 2px 8px; margin-left: 4px; border-radius: 8px; background-color: rgba(255,255,255,0.08); color: #d1d5db; cursor: pointer; }
     .news-tab.active { background-color: #f59e0b; color: #0b0e14; font-weight: 700; }
     .news-list { list-style: none; }
-    .news-list li { font-size: 12px; line-height: 1.4; color: #e5e7eb; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .news-list li { font-size: 12px; line-height: 1.4; color: #e5e7eb; padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .news-list li:last-child { border-bottom: none; }
     .news-time { font-size: 11px; color: #6b7280; margin-right: 5px; }
-    .cal-header { text-align: center; font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
+    .cal-header { text-align: center; font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
     .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .cal-table th { font-size: 11px; color: #9ca3af; padding-bottom: 4px; }
+    .cal-table th { font-size: 10px; color: #9ca3af; padding-bottom: 3px; }
     .cal-table th.sun { color: #f87171; }
     .cal-table th.sat { color: #60a5fa; }
-    .cal-table td { text-align: center; height: 30px; font-size: 13px; color: #d1d5db; }
+    .cal-table td { text-align: center; height: 24px; font-size: 12px; color: #d1d5db; }
     .cal-table td.other-month { color: #374151; }
     .cal-table td.sun { color: #fca5a5; }
     .cal-table td.sat { color: #93c5fd; }
-    .cal-table td span.day-num { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 12px; }
+    .cal-table td span.day-num { display: inline-block; width: 21px; height: 21px; line-height: 21px; border-radius: 11px; }
     .cal-table td.today span.day-num { background-color: #f59e0b; color: #0b0e14; font-weight: 700; }
-    .fx-rate-main { font-size: 24px; font-weight: 700; color: #34d399; margin-bottom: 3px; }
-    .fx-sub { font-size: 12px; color: #9ca3af; }
+    .fx-rate-main { font-size: 20px; font-weight: 700; color: #34d399; margin-bottom: 2px; }
+    .fx-sub { font-size: 11px; color: #9ca3af; }
     .sun-col { float: left; width: 33.33%; text-align: center; }
-    .sun-label { font-size: 11px; color: #9ca3af; }
-    .sun-val { font-size: 16px; font-weight: 700; color: #ffffff; margin-top: 2px; }
+    .sun-label { font-size: 10px; color: #9ca3af; }
+    .sun-val { font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 1px; }
+    .ars-row { font-size: 12px; color: #e5e7eb; line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ars-tag { display: inline-block; width: 34px; font-size: 10px; font-weight: 700; text-align: center; border-radius: 4px; margin-right: 6px; padding: 1px 0; }
+    .ars-last { background-color: rgba(239,68,68,0.22); color: #fca5a5; }
+    .ars-next { background-color: rgba(52,211,153,0.2); color: #6ee7b7; }
+    .ars-meta { float: right; font-size: 11px; color: #9ca3af; }
     .forecast-item { float: left; width: 20%; text-align: center; }
     .fc-day { font-size: 11px; color: #9ca3af; }
     .fc-cond { font-size: 10px; color: #60a5fa; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fc-temp { font-size: 13px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
-    .fc-min { font-size: 11px; color: #9ca3af; }
-    .tip-text { font-size: 10px; color: #6b7280; text-align: center; margin-top: 4px; }
+    .fc-temp { font-size: 12px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
+    .fc-min { font-size: 10px; color: #9ca3af; }
+    .tip-text { font-size: 10px; color: #6b7280; text-align: center; margin-top: 2px; }
     #night-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); pointer-events: none; display: none; z-index: 999; }
   </style>
 </head>
@@ -123,14 +128,14 @@
       <div class="card clearfix">
         <div class="card-title">實時交通到站（每 30 秒更新）</div>
         <div class="transit-col-left">
-          <div class="t-sub">MTR 土瓜灣 (TKW · 屯馬綫)</div>
+          <div class="t-sub">MTR 土瓜灣 (屯馬綫)</div>
           <div id="mtr-data"><div class="t-row">讀取班次中...</div></div>
         </div>
         <div class="transit-col-right">
           <div class="t-sub">九巴 17 號（往愛民）</div>
           <select id="kmb-out-select" class="bus-select"><option value="">載入往愛民車站...</option></select>
           <div id="kmb-out-data"><div class="t-row">讀取班次中...</div></div>
-          <div class="t-sub" style="margin-top:5px;">九巴 17 號（往觀塘）</div>
+          <div class="t-sub" style="margin-top:4px;">九巴 17 號（往觀塘）</div>
           <select id="kmb-in-select" class="bus-select"><option value="">載入往觀塘車站...</option></select>
           <div id="kmb-in-data"><div class="t-row">讀取班次中...</div></div>
         </div>
@@ -154,6 +159,12 @@
           <thead><tr><th class="sun">日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th class="sat">六</th></tr></thead>
           <tbody id="cal-body"></tbody>
         </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Arsenal 阿仙奴（英超）</div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-last">上輪</span>水晶宮 1–1 阿仙奴<span class="ars-meta">12/28</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-next">下場</span>富咸 vs 阿仙奴<span class="ars-meta">12/31 03:30</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-next">再戰</span>阿仙奴 vs 葉士域治<span class="ars-meta">01/02 23:00</span></div>
       </div>
       <div class="card">
         <div class="card-title">匯率 · 日圓兌港幣 (JPY → HKD)</div>
@@ -405,7 +416,7 @@
             try {
               var data = JSON.parse(xhr.responseText);
               if (data.status === 'ok' && data.items && data.items.length > 0) {
-                var html = '', count = Math.min(data.items.length, 3);
+                var html = '', count = Math.min(data.items.length, 5);
                 for (var i = 0; i < count; i++) {
                   var item = data.items[i], timeStr = (item.pubDate && item.pubDate.length >= 16) ? item.pubDate.substring(11, 16) : '';
                   html += '<li><span class="news-time">' + timeStr + '</span>' + item.title + '</li>';
