@@ -90,16 +90,31 @@
     .fc-temp { font-size: 11.5px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
     .fc-min { font-size: 9.5px; color: #9ca3af; }
 
-    /* 小寶巡邏中（日曆正下方 · 放大尺寸 + Cute 像素） */
+    /* 小寶巡邏中（日曆正下方 · 5 款像素貓可揀） */
     .cat-card {
       position: relative;
-      height: 118px;
+      height: 122px;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(244,114,182,0.12) 0%, rgba(28,22,28,0.88) 100%);
+      background: linear-gradient(180deg, rgba(217,155,156,0.16) 0%, rgba(33,24,29,0.92) 100%);
       border: 1px solid rgba(255,255,255,0.11);
       cursor: pointer;
     }
     .cat-hud { position: relative; z-index: 3; font-size: 11.5px; color: #fce7f3; font-weight: 600; }
+    .cat-picker { display: inline-block; margin-left: 7px; vertical-align: middle; }
+    .cat-btn {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      line-height: 17px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      margin-right: 2px;
+      border-radius: 5px;
+      background-color: rgba(255,255,255,0.1);
+      color: #e5e7eb;
+    }
+    .cat-btn.active { background-color: #f472b6; color: #18181b; }
     .cat-mood {
       float: right;
       font-size: 10px;
@@ -115,7 +130,7 @@
       left: 0;
       bottom: 18px;
       width: 100%;
-      height: 74px;
+      height: 76px;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -200,14 +215,21 @@
           <tbody id="cal-body"></tbody>
         </table>
       </div>
-      <div class="card cat-card" id="cat-box" title="撳一下轉表情">
+      <div class="card cat-card" id="cat-box" title="撳貓轉表情 · 1-5 揀貓款">
         <div class="cat-hud clearfix">
-          <span>小寶巡邏中</span>
+          <span id="cat-name">小寶巡邏中</span>
+          <span class="cat-picker" id="cat-picker">
+            <span class="cat-btn active" data-cat="0">1</span>
+            <span class="cat-btn" data-cat="1">2</span>
+            <span class="cat-btn" data-cat="2">3</span>
+            <span class="cat-btn" data-cat="3">4</span>
+            <span class="cat-btn" data-cat="4">5</span>
+          </span>
           <span class="cat-mood" id="cat-mood">萌萌巡邏</span>
         </div>
         <div class="cat-floor"></div>
-        <canvas id="pixel-cat-canvas" width="320" height="74"></canvas>
-        <div class="cat-tip">撳小寶轉表情</div>
+        <canvas id="pixel-cat-canvas" width="320" height="76"></canvas>
+        <div class="cat-tip">1-5 揀貓 · 撳貓轉表情</div>
       </div>
       <div class="card">
         <div class="card-title">Arsenal 阿仙奴（全賽事）</div>
@@ -445,245 +467,4 @@
           if (list.length > 0) {
             if (dir === 'outbound') selectedKmbOut = list[0].stop; else selectedKmbIn = list[0].stop;
             fetchKmbEta(dir, list[0].stop, dataId, defaultDest);
-            for (var j = 0; j < list.length; j++) fetchStopNameFor(selectId, list[j].stop, j, list[j].seq);
-          }
-        });
-      }
-      function fetchStopNameFor(selectId, stopId, idx, seq) {
-        getJson('https://data.etabus.gov.hk/v1/transport/kmb/stop/' + stopId, function (data) {
-          var name = data.data && data.data.name_tc, sel = document.getElementById(selectId);
-          if (name && sel.options[idx]) sel.options[idx].text = seq + '. ' + name;
-        });
-      }
-      function fetchKmbEta(dir, stopId, dataId, defaultDest) {
-        if (!stopId) return;
-        getJson('https://data.etabus.gov.hk/v1/transport/kmb/eta/' + stopId + '/17/1', function (data) {
-          var etas = data.data || [], nowMs = new Date().getTime(), html = '', count = 0, targetDir = (dir === 'outbound') ? 'O' : 'I';
-          for (var i = 0; i < etas.length && count < 2; i++) {
-            if (!etas[i].eta || (etas[i].dir && etas[i].dir !== targetDir)) continue;
-            var diffMin = Math.round((new Date(etas[i].eta).getTime() - nowMs) / 60000);
-            if (diffMin < -1) continue;
-            html += '<div class="t-row clearfix">往' + (etas[i].dest_tc || defaultDest) + ' <span class="t-min">' + (diffMin <= 0 ? '即將抵達' : diffMin + ' 分鐘') + '</span></div>';
-            count++;
-          }
-          document.getElementById(dataId).innerHTML = html || '<div class="t-row">暫無班次資料</div>';
-        }, function () { document.getElementById(dataId).innerHTML = '<div class="t-row">未能讀取九巴</div>'; });
-      }
-      document.getElementById('kmb-out-select').onchange = function () { selectedKmbOut = this.value; fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); };
-      document.getElementById('kmb-in-select').onchange = function () { selectedKmbIn = this.value; fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); };
-      function renderNewsItems(cat, items) {
-        var listEl = document.getElementById('news-list');
-        if (!items || items.length === 0) {
-          if (newsCache[cat] && newsCache[cat].length > 0) items = newsCache[cat];
-          else { listEl.innerHTML = '<li class="t-row">暫無即時新聞（稍後自動重試）</li>'; return; }
-        } else {
-          newsCache[cat] = items;
-        }
-        var html = '', count = Math.min(items.length, 5);
-        for (var i = 0; i < count; i++) {
-          var item = items[i], timeStr = '';
-          if (item.pubDate) {
-            var d = new Date(item.pubDate);
-            if (!isNaN(d.getTime())) timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-            else if (item.pubDate.length >= 16) timeStr = item.pubDate.substring(11, 16);
-          }
-          html += '<li><span class="news-time">' + timeStr + '</span>' + item.title + '</li>';
-        }
-        listEl.innerHTML = html;
-      }
-      function fetchNews(cat) {
-        var listEl = document.getElementById('news-list');
-        if (newsCache[cat] && newsCache[cat].length > 0) renderNewsItems(cat, newsCache[cat]);
-        else listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
-        var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.local;
-        getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl), function (data) {
-          if (data && data.status === 'ok' && data.items && data.items.length > 0) {
-            renderNewsItems(cat, data.items);
-          } else {
-            fetchNewsFallback(cat, feedUrl);
-          }
-        }, function () { fetchNewsFallback(cat, feedUrl); }, 6500);
-      }
-      function fetchNewsFallback(cat, feedUrl) {
-        getJson('https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl), function (data) {
-          var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
-          renderNewsItems(cat, items);
-        }, function () { renderNewsItems(cat, []); }, 7000);
-      }
-      var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
-      for (var t = 0; t < tabs.length; t++) {
-        tabs[t].onclick = function () {
-          var cat = this.getAttribute('data-cat'); if (cat === currentCat) return; currentCat = cat;
-          for (var j = 0; j < tabs.length; j++) tabs[j].className = (tabs[j] === this) ? 'news-tab active' : 'news-tab';
-          fetchNews(currentCat);
-        };
-      }
-      function pixelShift() {
-        try {
-          var x = Math.floor(Math.random() * 9) - 4, y = Math.floor(Math.random() * 9) - 4, el = document.getElementById('app-wrapper');
-          el.style.webkitTransform = 'translate(' + x + 'px, ' + y + 'px)';
-          el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
-        } catch (e) {}
-      }
-
-      // Cute 像素小寶（參考圖4萌感 + 小寶白底虎斑／粉紅頸圈／金鈴鐺）
-      var pxCanvas = document.getElementById('pixel-cat-canvas');
-      var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
-      var catX = 16, catDir = 1, catFrame = 0, moodIdx = 0, tick = 0;
-      var MOODS = [
-        { label: '萌萌巡邏', eyes: 'cute',  mouth: 'cat' },
-        { label: '叮噹響起', eyes: 'happy', mouth: 'open' },
-        { label: '放空發呆', eyes: 'wide',  mouth: 'o' },
-        { label: '半夢半醒', eyes: 'sleep', mouth: 'flat' }
-      ];
-      function pxRect(ctx, x, y, w, h, color) {
-        ctx.fillStyle = color;
-        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-      }
-      function drawCuteXiaoBao(ctx, x, y, dir, frame, mood) {
-        var O = '#292524'; // 深啡像素外框
-        var W = '#fffbeb'; // 奶白底
-        var G = '#78716c'; // 灰啡虎斑
-        var P = '#f472b6'; // 粉紅頸圈
-        var B = '#facc15'; // 金鈴鐺
-        var E = '#84cc16'; // 綠眼珠
-        var R = '#fb7185'; // 腮紅
-        var N = '#fda4af'; // 粉紅鼻
-
-        ctx.save();
-        if (dir === -1) {
-          ctx.translate(x + 68, y);
-          ctx.scale(-1, 1);
-          x = 0; y = 0;
-        }
-
-        // 可愛翹尾
-        var tw = (frame % 2 === 0) ? 0 : -3;
-        pxRect(ctx, x + 2,  y + 24 + tw, 6, 6, O);
-        pxRect(ctx, x + 4,  y + 26 + tw, 4, 4, G);
-        pxRect(ctx, x + 8,  y + 32, 8, 6, O);
-        pxRect(ctx, x + 10, y + 34, 6, 4, G);
-
-        // 圓潤小身體
-        pxRect(ctx, x + 15, y + 29, 28, 17, O);
-        pxRect(ctx, x + 17, y + 31, 24, 13, W);
-        pxRect(ctx, x + 22, y + 31, 5, 8, G);
-        pxRect(ctx, x + 31, y + 31, 5, 9, G);
-
-        // 4 隻短肥小腳
-        var a = (frame % 2 === 0) ? 0 : 2;
-        var b = (frame % 2 === 0) ? 2 : 0;
-        pxRect(ctx, x + 17, y + 44 + a, 6, 7 - a, O);
-        pxRect(ctx, x + 18, y + 45 + a, 4, 5 - a, W);
-        pxRect(ctx, x + 25, y + 44 + b, 6, 7 - b, O);
-        pxRect(ctx, x + 26, y + 45 + b, 4, 5 - b, '#e7e5e4');
-        pxRect(ctx, x + 35, y + 44 + b, 6, 7 - b, O);
-        pxRect(ctx, x + 36, y + 45 + b, 4, 5 - b, W);
-
-        // 粉紅頸圈＋金鈴鐺
-        pxRect(ctx, x + 35, y + 39, 18, 4, O);
-        pxRect(ctx, x + 36, y + 40, 16, 2, P);
-        pxRect(ctx, x + 45, y + 43, 6, 6, O);
-        pxRect(ctx, x + 46, y + 44, 4, 4, B);
-
-        // 大頭萌感（白底＋虎斑額紋）
-        pxRect(ctx, x + 34, y + 10, 28, 25, O);
-        pxRect(ctx, x + 36, y + 12, 24, 21, W);
-        pxRect(ctx, x + 37, y + 12, 10, 8, G);
-        pxRect(ctx, x + 51, y + 12, 9, 7, G);
-        pxRect(ctx, x + 47, y + 12, 4, 6, W);
-
-        // 圓耳仔
-        pxRect(ctx, x + 35, y + 4, 8, 8, O);
-        pxRect(ctx, x + 37, y + 6, 4, 5, G);
-        pxRect(ctx, x + 38, y + 8, 2, 2, N);
-        pxRect(ctx, x + 53, y + 4, 8, 8, O);
-        pxRect(ctx, x + 55, y + 6, 4, 5, G);
-        pxRect(ctx, x + 56, y + 8, 2, 2, N);
-
-        // 腮紅
-        pxRect(ctx, x + 39, y + 25, 4, 2, R);
-        pxRect(ctx, x + 54, y + 25, 4, 2, R);
-
-        // 粉紅鼻
-        pxRect(ctx, x + 48, y + 24, 4, 2, N);
-
-        // 眼睛
-        if (mood.eyes === 'happy') {
-          pxRect(ctx, x + 41, y + 21, 5, 2, O);
-          pxRect(ctx, x + 52, y + 21, 5, 2, O);
-        } else if (mood.eyes === 'sleep') {
-          pxRect(ctx, x + 41, y + 22, 5, 1, '#78716c');
-          pxRect(ctx, x + 52, y + 22, 5, 1, '#78716c');
-        } else if (mood.eyes === 'wide') {
-          pxRect(ctx, x + 41, y + 18, 6, 6, O);
-          pxRect(ctx, x + 42, y + 19, 4, 4, E);
-          pxRect(ctx, x + 44, y + 19, 2, 2, '#ffffff');
-          pxRect(ctx, x + 52, y + 18, 6, 6, O);
-          pxRect(ctx, x + 53, y + 19, 4, 4, E);
-          pxRect(ctx, x + 55, y + 19, 2, 2, '#ffffff');
-        } else {
-          pxRect(ctx, x + 41, y + 19, 5, 5, O);
-          pxRect(ctx, x + 42, y + 20, 3, 3, E);
-          pxRect(ctx, x + 44, y + 20, 1, 1, '#ffffff');
-          pxRect(ctx, x + 52, y + 19, 5, 5, O);
-          pxRect(ctx, x + 53, y + 20, 3, 3, E);
-          pxRect(ctx, x + 55, y + 20, 1, 1, '#ffffff');
-        }
-
-        // 嘴巴
-        if (mood.mouth === 'o') {
-          pxRect(ctx, x + 48, y + 27, 3, 3, O);
-          pxRect(ctx, x + 49, y + 28, 1, 1, N);
-        } else if (mood.mouth === 'open') {
-          pxRect(ctx, x + 47, y + 27, 5, 3, O);
-          pxRect(ctx, x + 48, y + 28, 3, 2, N);
-        } else if (mood.mouth === 'flat') {
-          pxRect(ctx, x + 47, y + 28, 5, 1, O);
-        } else {
-          pxRect(ctx, x + 46, y + 27, 3, 1, O);
-          pxRect(ctx, x + 50, y + 27, 3, 1, O);
-        }
-
-        ctx.restore();
-      }
-      function updateMoodLabel() {
-        var m = MOODS[moodIdx % MOODS.length];
-        document.getElementById('cat-mood').innerHTML = m.label;
-      }
-      document.getElementById('cat-box').onclick = function () {
-        moodIdx++;
-        updateMoodLabel();
-      };
-      function animatePixelCat() {
-        try {
-          if (!pxCtx || !pxCanvas) return;
-          var mood = MOODS[moodIdx % MOODS.length];
-          var maxX = pxCanvas.width - 74;
-          var speed = (mood.eyes === 'sleep') ? 0.45 : 1.35;
-          catX += catDir * speed;
-          if (catX >= maxX) { catX = maxX; catDir = -1; }
-          if (catX <= 6) { catX = 6; catDir = 1; }
-          tick++;
-          if (tick % 6 === 0) catFrame++;
-          if (tick % 240 === 0) { moodIdx = (moodIdx + 1) % MOODS.length; updateMoodLabel(); }
-          pxCtx.clearRect(0, 0, pxCanvas.width, pxCanvas.height);
-          var bob = (catFrame % 2 === 0) ? 0 : -2;
-          drawCuteXiaoBao(pxCtx, catX, 10 + bob, catDir, catFrame, mood);
-        } catch (e) {}
-      }
-
-      updateMoodLabel();
-      updateClock(); fetchWeather(); fetchFx(); fetchMtr(); fetchTraffic();
-      loadKmbDirection('outbound', 'kmb-out-select', 'kmb-out-data', '愛民');
-      loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
-      fetchNews(currentCat);
-      setInterval(updateClock, 1000);
-      setInterval(animatePixelCat, 70);
-      setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
-      setInterval(function () { fetchWeather(); fetchFx(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
-      setInterval(pixelShift, 120000);
-    })();
-  </script>
-</body>
-</html>
+            for (var j = 0; j < list.length; j++) fetchStopNameFor(selectId, list
