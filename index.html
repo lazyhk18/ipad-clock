@@ -42,13 +42,16 @@
     .hr-cond { font-size: 10px; color: #fbbf24; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hr-temp { font-size: 12px; font-weight: 700; color: #ffffff; margin-top: 1px; }
     .hr-rain { font-size: 10px; color: #60a5fa; }
-    .transit-col-left { float: left; width: 44%; padding-right: 10px; border-right: 1px solid rgba(255,255,255,0.08); }
-    .transit-col-right { float: right; width: 54%; padding-left: 6px; }
+    .transit-col-left { float: left; width: 45%; padding-right: 10px; border-right: 1px solid rgba(255,255,255,0.08); }
+    .transit-col-right { float: right; width: 53%; padding-left: 6px; }
     .t-sub { font-size: 11px; color: #93c5fd; font-weight: 600; margin-bottom: 2px; }
     .t-row { font-size: 12px; color: #e5e7eb; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .t-min { color: #34d399; font-weight: 700; float: right; }
+    .traffic-box { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .traffic-list { list-style: none; }
+    .traffic-list li { font-size: 11px; color: #fcd34d; line-height: 1.4; padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bus-select { width: 100%; background-color: #1f2937; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; font-size: 11px; padding: 2px 5px; margin-bottom: 3px; }
-    .news-card { height: 178px; overflow: hidden; margin-bottom: 0; }
+    .news-card { height: 174px; overflow: hidden; margin-bottom: 0; }
     .news-header { margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; }
     .news-title { font-size: 13px; font-weight: 700; color: #fbbf24; float: left; line-height: 20px; }
     .news-tabs { float: right; }
@@ -130,6 +133,10 @@
         <div class="transit-col-left">
           <div class="t-sub">MTR 土瓜灣 (屯馬綫)</div>
           <div id="mtr-data"><div class="t-row">讀取班次中...</div></div>
+          <div class="traffic-box">
+            <div class="t-sub">即時交通路況香港</div>
+            <ul class="traffic-list" id="traffic-list"><li class="t-row">讀取路況中...</li></ul>
+          </div>
         </div>
         <div class="transit-col-right">
           <div class="t-sub">九巴 17 號（往愛民）</div>
@@ -194,6 +201,7 @@
         finance: 'https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml',
         world: 'https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml'
       };
+      var TRAFFIC_RSS = 'https://www.td.gov.hk/tc/special_news/spnews_rss.xml';
       var currentCat = 'local', lastDateStr = '', selectedKmbOut = '', selectedKmbIn = '';
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
       function getTzTime(now, tz, fallbackOffsetHours) {
@@ -300,158 +308,4 @@
               document.getElementById('w-sunrise').innerHTML = formatIsoTime(d.sunrise[0]);
               document.getElementById('w-sunset').innerHTML = formatIsoTime(d.sunset[0]);
               document.getElementById('w-daylight').innerHTML = calcDaylight(d.sunrise[0], d.sunset[0]);
-              var nowPrefix = c.time ? c.time.substring(0, 13) : '', startIdx = 0;
-              if (hData && hData.time && nowPrefix) {
-                for (var k = 0; k < hData.time.length; k++) { if (hData.time[k].substring(0, 13) >= nowPrefix) { startIdx = k; break; } }
-                var hrHtml = '', shown = 0;
-                for (var idx = startIdx; idx < hData.time.length && shown < 6; idx += 3) {
-                  hrHtml += '<div class="hourly-item"><div class="hr-time">' + formatIsoTime(hData.time[idx]) + '</div><div class="hr-cond">' + getWeatherText(hData.weather_code[idx]) + '</div><div class="hr-temp">' + Math.round(hData.temperature_2m[idx]) + '°</div><div class="hr-rain">' + (hData.precipitation_probability[idx] || 0) + '%</div></div>';
-                  shown++;
-                }
-                document.getElementById('w-hourly').innerHTML = hrHtml;
-              }
-              var fcHtml = '';
-              for (var i = 0; i < 5; i++) {
-                var dp = d.time[i].split('-'), dt = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10));
-                fcHtml += '<div class="forecast-item"><div class="fc-day">' + ((i === 0) ? '今日' : '週' + WEEK_SHORT[dt.getDay()]) + '</div><div class="fc-cond">' + getWeatherText(d.weather_code[i]) + '</div><div class="fc-temp">' + Math.round(d.temperature_2m_max[i]) + '°</div><div class="fc-min">' + Math.round(d.temperature_2m_min[i]) + '°</div></div>';
-              }
-              document.getElementById('w-forecast').innerHTML = fcHtml;
-              var now = new Date();
-              document.getElementById('last-sync').innerHTML = '最後更新 ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
-            } catch (e) { document.getElementById('w-status').innerHTML = '天氣解析失敗'; }
-          }
-        };
-        xhr.send();
-      }
-      function fetchFx() {
-        var xhr = new XMLHttpRequest(); xhr.open('GET', 'https://open.er-api.com/v6/latest/JPY', true);
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState === 4 && xhr.status === 200) {
-            try {
-              var hkdPerJpy = JSON.parse(xhr.responseText).rates && JSON.parse(xhr.responseText).rates.HKD;
-              if (hkdPerJpy) {
-                document.getElementById('fx-main').innerHTML = '100 JPY = ' + (hkdPerJpy * 100).toFixed(2) + ' HKD';
-                document.getElementById('fx-sub').innerHTML = '1,000 JPY ≈ ' + (hkdPerJpy * 1000).toFixed(1) + ' HKD | 10,000 JPY ≈ ' + Math.round(hkdPerJpy * 10000) + ' HKD';
-              }
-            } catch (e) {}
-          }
-        };
-        xhr.send();
-      }
-      function fetchMtr() {
-        var xhr = new XMLHttpRequest(); xhr.open('GET', 'https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=TML&sta=TKW', true);
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState === 4 && xhr.status === 200) {
-            try {
-              var node = JSON.parse(xhr.responseText).data && JSON.parse(xhr.responseText).data['TML-TKW'];
-              if (!node) { document.getElementById('mtr-data').innerHTML = '<div class="t-row">暫無班次資料</div>'; return; }
-              var up = node.UP || [], down = node.DOWN || [];
-              document.getElementById('mtr-data').innerHTML =
-                '<div class="t-row clearfix">往烏溪沙 <span class="t-min">' + (up.length ? (up[0].ttnt <= 0 ? '即將抵達' : up[0].ttnt + ' 分鐘') + (up.length > 1 ? ' / ' + up[1].ttnt + '分' : '') : '--') + '</span></div>' +
-                '<div class="t-row clearfix">往屯門 <span class="t-min">' + (down.length ? (down[0].ttnt <= 0 ? '即將抵達' : down[0].ttnt + ' 分鐘') + (down.length > 1 ? ' / ' + down[1].ttnt + '分' : '') : '--') + '</span></div>';
-            } catch (e) { document.getElementById('mtr-data').innerHTML = '<div class="t-row">未能讀取港鐵</div>'; }
-          }
-        };
-        xhr.send();
-      }
-      function loadKmbDirection(dir, selectId, dataId, defaultDest) {
-        var xhr = new XMLHttpRequest(); xhr.open('GET', 'https://data.etabus.gov.hk/v1/transport/kmb/route-stop/17/' + dir + '/1', true);
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState === 4 && xhr.status === 200) {
-            try {
-              var list = JSON.parse(xhr.responseText).data || [], sel = document.getElementById(selectId);
-              sel.innerHTML = '';
-              for (var i = 0; i < list.length; i++) {
-                var opt = document.createElement('option'); opt.value = list[i].stop; opt.text = list[i].seq + '. ' + list[i].stop.substring(0, 6); sel.appendChild(opt);
-              }
-              if (list.length > 0) {
-                if (dir === 'outbound') selectedKmbOut = list[0].stop; else selectedKmbIn = list[0].stop;
-                fetchKmbEta(dir, list[0].stop, dataId, defaultDest);
-                for (var j = 0; j < list.length; j++) fetchStopNameFor(selectId, list[j].stop, j, list[j].seq);
-              }
-            } catch (e) {}
-          }
-        };
-        xhr.send();
-      }
-      function fetchStopNameFor(selectId, stopId, idx, seq) {
-        var xhr = new XMLHttpRequest(); xhr.open('GET', 'https://data.etabus.gov.hk/v1/transport/kmb/stop/' + stopId, true);
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState === 4 && xhr.status === 200) {
-            try {
-              var name = JSON.parse(xhr.responseText).data && JSON.parse(xhr.responseText).data.name_tc, sel = document.getElementById(selectId);
-              if (name && sel.options[idx]) sel.options[idx].text = seq + '. ' + name;
-            } catch (e) {}
-          }
-        };
-        xhr.send();
-      }
-      function fetchKmbEta(dir, stopId, dataId, defaultDest) {
-        if (!stopId) return;
-        var xhr = new XMLHttpRequest(); xhr.open('GET', 'https://data.etabus.gov.hk/v1/transport/kmb/eta/' + stopId + '/17/1', true);
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState === 4 && xhr.status === 200) {
-            try {
-              var etas = JSON.parse(xhr.responseText).data || [], nowMs = new Date().getTime(), html = '', count = 0, targetDir = (dir === 'outbound') ? 'O' : 'I';
-              for (var i = 0; i < etas.length && count < 2; i++) {
-                if (!etas[i].eta || (etas[i].dir && etas[i].dir !== targetDir)) continue;
-                var diffMin = Math.round((new Date(etas[i].eta).getTime() - nowMs) / 60000);
-                if (diffMin < -1) continue;
-                html += '<div class="t-row clearfix">往' + (etas[i].dest_tc || defaultDest) + ' <span class="t-min">' + (diffMin <= 0 ? '即將抵達' : diffMin + ' 分鐘') + '</span></div>';
-                count++;
-              }
-              document.getElementById(dataId).innerHTML = html || '<div class="t-row">暫無班次資料</div>';
-            } catch (e) { document.getElementById(dataId).innerHTML = '<div class="t-row">未能讀取九巴</div>'; }
-          }
-        };
-        xhr.send();
-      }
-      document.getElementById('kmb-out-select').onchange = function () { selectedKmbOut = this.value; fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); };
-      document.getElementById('kmb-in-select').onchange = function () { selectedKmbIn = this.value; fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); };
-      function fetchNews(cat) {
-        var listEl = document.getElementById('news-list'); listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
-        var xhr = new XMLHttpRequest(); xhr.open('GET', 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(NEWS_FEEDS[cat] || NEWS_FEEDS.local), true);
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState === 4 && xhr.status === 200) {
-            try {
-              var data = JSON.parse(xhr.responseText);
-              if (data.status === 'ok' && data.items && data.items.length > 0) {
-                var html = '', count = Math.min(data.items.length, 5);
-                for (var i = 0; i < count; i++) {
-                  var item = data.items[i], timeStr = (item.pubDate && item.pubDate.length >= 16) ? item.pubDate.substring(11, 16) : '';
-                  html += '<li><span class="news-time">' + timeStr + '</span>' + item.title + '</li>';
-                }
-                listEl.innerHTML = html;
-              }
-            } catch (e) {}
-          }
-        };
-        xhr.send();
-      }
-      var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
-      for (var t = 0; t < tabs.length; t++) {
-        tabs[t].onclick = function () {
-          var cat = this.getAttribute('data-cat'); if (cat === currentCat) return; currentCat = cat;
-          for (var j = 0; j < tabs.length; j++) tabs[j].className = (tabs[j] === this) ? 'news-tab active' : 'news-tab';
-          fetchNews(currentCat);
-        };
-      }
-      function pixelShift() {
-        try {
-          var x = Math.floor(Math.random() * 9) - 4, y = Math.floor(Math.random() * 9) - 4, el = document.getElementById('app-wrapper');
-          el.style.webkitTransform = 'translate(' + x + 'px, ' + y + 'px)';
-          el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
-        } catch (e) {}
-      }
-      updateClock(); fetchWeather(); fetchFx(); fetchMtr();
-      loadKmbDirection('outbound', 'kmb-out-select', 'kmb-out-data', '愛民');
-      loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
-      fetchNews(currentCat);
-      setInterval(updateClock, 1000);
-      setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
-      setInterval(function () { fetchWeather(); fetchFx(); fetchNews(currentCat); }, 1800000);
-      setInterval(pixelShift, 120000);
-    })();
-  </script>
-</body>
-</html>
+              var nowPrefix = c.time
