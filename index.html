@@ -90,12 +90,12 @@
     .fc-temp { font-size: 11.5px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
     .fc-min { font-size: 9.5px; color: #9ca3af; }
 
-    /* 小寶巡邏中（日曆正下方 · 放大尺寸 + Cute 像素） */
+    /* 小寶巡邏中（日曆正下方 · 伸懶腰像素貓） */
     .cat-card {
       position: relative;
-      height: 118px;
+      height: 122px;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(244,114,182,0.12) 0%, rgba(28,22,28,0.88) 100%);
+      background: linear-gradient(180deg, rgba(217,155,156,0.16) 0%, rgba(36,24,28,0.9) 100%);
       border: 1px solid rgba(255,255,255,0.11);
       cursor: pointer;
     }
@@ -109,13 +109,13 @@
       padding: 1px 8px;
       border-radius: 9px;
     }
-    .cat-floor { position: absolute; left: 10px; right: 10px; bottom: 16px; height: 2px; background-color: rgba(255,255,255,0.16); border-radius: 2px; }
+    .cat-floor { position: absolute; left: 10px; right: 10px; bottom: 15px; height: 2px; background-color: rgba(255,255,255,0.16); border-radius: 2px; }
     #pixel-cat-canvas {
       position: absolute;
       left: 0;
-      bottom: 18px;
+      bottom: 17px;
       width: 100%;
-      height: 74px;
+      height: 80px;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -203,10 +203,10 @@
       <div class="card cat-card" id="cat-box" title="撳一下轉表情">
         <div class="cat-hud clearfix">
           <span>小寶巡邏中</span>
-          <span class="cat-mood" id="cat-mood">萌萌巡邏</span>
+          <span class="cat-mood" id="cat-mood">伸懶腰巡邏</span>
         </div>
         <div class="cat-floor"></div>
-        <canvas id="pixel-cat-canvas" width="320" height="74"></canvas>
+        <canvas id="pixel-cat-canvas" width="320" height="80"></canvas>
         <div class="cat-tip">撳小寶轉表情</div>
       </div>
       <div class="card">
@@ -526,123 +526,124 @@
         } catch (e) {}
       }
 
-      // Cute 像素小寶（參考圖4萌感 + 小寶白底虎斑／粉紅頸圈／金鈴鐺）
+      // 像素伸懶腰小寶（參考 1.jpeg）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
-      var catX = 16, catDir = 1, catFrame = 0, moodIdx = 0, tick = 0;
+      var catX = 14, catDir = 1, catFrame = 0, moodIdx = 0, tick = 0;
       var MOODS = [
-        { label: '萌萌巡邏', eyes: 'cute',  mouth: 'cat' },
-        { label: '叮噹響起', eyes: 'happy', mouth: 'open' },
-        { label: '放空發呆', eyes: 'wide',  mouth: 'o' },
-        { label: '半夢半醒', eyes: 'sleep', mouth: 'flat' }
+        { label: '伸懶腰巡邏', eyes: 'squint', bell: '#c084fc' },
+        { label: '叮噹響起',   eyes: 'happy',  bell: '#facc15' },
+        { label: '放空發呆',   eyes: 'wide',   bell: '#a855f7' },
+        { label: '半夢半醒',   eyes: 'sleep',  bell: '#94a3b8' }
       ];
-      function pxRect(ctx, x, y, w, h, color) {
+      function px(ctx, x, y, w, h, color) {
         ctx.fillStyle = color;
         ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
       }
-      function drawCuteXiaoBao(ctx, x, y, dir, frame, mood) {
-        var O = '#292524'; // 深啡像素外框
-        var W = '#fffbeb'; // 奶白底
-        var G = '#78716c'; // 灰啡虎斑
-        var P = '#f472b6'; // 粉紅頸圈
-        var B = '#facc15'; // 金鈴鐺
-        var E = '#84cc16'; // 綠眼珠
-        var R = '#fb7185'; // 腮紅
-        var N = '#fda4af'; // 粉紅鼻
+      function drawStretchXiaoBao(ctx, x, y, dir, frame, mood) {
+        var K = '#141214'; // 黑框
+        var W = '#f8fafc'; // 白底
+        var T = '#6b5e53'; // 虎斑底
+        var D = '#3b322b'; // 深虎斑條紋
+        var C = '#8b4a78'; // 紫紅頸圈
+        var P = '#f9a8d4'; // 粉紅鼻
+        var E = '#84cc16'; // 綠眼
 
         ctx.save();
         if (dir === -1) {
-          ctx.translate(x + 68, y);
+          ctx.translate(x + 66, y);
           ctx.scale(-1, 1);
           x = 0; y = 0;
         }
 
-        // 可愛翹尾
-        var tw = (frame % 2 === 0) ? 0 : -3;
-        pxRect(ctx, x + 2,  y + 24 + tw, 6, 6, O);
-        pxRect(ctx, x + 4,  y + 26 + tw, 4, 4, G);
-        pxRect(ctx, x + 8,  y + 32, 8, 6, O);
-        pxRect(ctx, x + 10, y + 34, 6, 4, G);
+        var tailWag = (frame % 2 === 0) ? 0 : -2;
+        // 翹起虎斑尾
+        px(ctx, x + 10, y + 6 + tailWag,  5, 4, K);
+        px(ctx, x + 9,  y + 10 + tailWag, 6, 4, K);
+        px(ctx, x + 10, y + 11 + tailWag, 4, 3, D);
+        px(ctx, x + 8,  y + 14 + tailWag, 6, 5, K);
+        px(ctx, x + 9,  y + 15 + tailWag, 4, 3, T);
+        px(ctx, x + 8,  y + 19, 6, 5, K);
+        px(ctx, x + 9,  y + 20, 4, 4, D);
+        px(ctx, x + 9,  y + 24, 6, 6, K);
+        px(ctx, x + 10, y + 25, 4, 5, T);
 
-        // 圓潤小身體
-        pxRect(ctx, x + 15, y + 29, 28, 17, O);
-        pxRect(ctx, x + 17, y + 31, 24, 13, W);
-        pxRect(ctx, x + 22, y + 31, 5, 8, G);
-        pxRect(ctx, x + 31, y + 31, 5, 9, G);
+        // 拱起伸展虎斑背（外框）
+        px(ctx, x + 10, y + 28, 5, 14, K);
+        px(ctx, x + 13, y + 23, 5, 7,  K);
+        px(ctx, x + 17, y + 20, 6, 5,  K);
+        px(ctx, x + 22, y + 19, 8, 4,  K);
+        px(ctx, x + 29, y + 20, 7, 4,  K);
+        px(ctx, x + 35, y + 22, 6, 4,  K);
+        px(ctx, x + 40, y + 25, 5, 4,  K);
 
-        // 4 隻短肥小腳
-        var a = (frame % 2 === 0) ? 0 : 2;
-        var b = (frame % 2 === 0) ? 2 : 0;
-        pxRect(ctx, x + 17, y + 44 + a, 6, 7 - a, O);
-        pxRect(ctx, x + 18, y + 45 + a, 4, 5 - a, W);
-        pxRect(ctx, x + 25, y + 44 + b, 6, 7 - b, O);
-        pxRect(ctx, x + 26, y + 45 + b, 4, 5 - b, '#e7e5e4');
-        pxRect(ctx, x + 35, y + 44 + b, 6, 7 - b, O);
-        pxRect(ctx, x + 36, y + 45 + b, 4, 5 - b, W);
+        // 虎斑身體填色 + 斜紋
+        px(ctx, x + 12, y + 26, 8, 13, T);
+        px(ctx, x + 17, y + 23, 10, 14, T);
+        px(ctx, x + 25, y + 22, 11, 13, T);
+        px(ctx, x + 34, y + 25, 9, 10, T);
+        px(ctx, x + 15, y + 27, 2, 6, D);
+        px(ctx, x + 20, y + 24, 2, 7, D);
+        px(ctx, x + 25, y + 23, 2, 7, D);
+        px(ctx, x + 30, y + 24, 2, 6, D);
+        px(ctx, x + 35, y + 26, 2, 5, D);
 
-        // 粉紅頸圈＋金鈴鐺
-        pxRect(ctx, x + 35, y + 39, 18, 4, O);
-        pxRect(ctx, x + 36, y + 40, 16, 2, P);
-        pxRect(ctx, x + 45, y + 43, 6, 6, O);
-        pxRect(ctx, x + 46, y + 44, 4, 4, B);
+        // 白色肚腩＋後腿
+        px(ctx, x + 11, y + 40, 13, 8, K);
+        px(ctx, x + 12, y + 36, 5, 11, W);
+        px(ctx, x + 16, y + 37, 8, 9, W);
+        px(ctx, x + 23, y + 35, 6, 10, W);
+        px(ctx, x + 23, y + 44, 7, 4, K);
+        px(ctx, x + 24, y + 43, 5, 3, '#cbd5e1');
 
-        // 大頭萌感（白底＋虎斑額紋）
-        pxRect(ctx, x + 34, y + 10, 28, 25, O);
-        pxRect(ctx, x + 36, y + 12, 24, 21, W);
-        pxRect(ctx, x + 37, y + 12, 10, 8, G);
-        pxRect(ctx, x + 51, y + 12, 9, 7, G);
-        pxRect(ctx, x + 47, y + 12, 4, 6, W);
+        // 向前伸直嘅白腳
+        var stretch = (frame % 2 === 0) ? 0 : 2;
+        px(ctx, x + 33, y + 38, 25, 9, K);
+        px(ctx, x + 34, y + 39, 23, 6, W);
+        px(ctx, x + 55 + stretch, y + 41, 9, 6, K);
+        px(ctx, x + 56 + stretch, y + 42, 7, 4, W);
 
-        // 圓耳仔
-        pxRect(ctx, x + 35, y + 4, 8, 8, O);
-        pxRect(ctx, x + 37, y + 6, 4, 5, G);
-        pxRect(ctx, x + 38, y + 8, 2, 2, N);
-        pxRect(ctx, x + 53, y + 4, 8, 8, O);
-        pxRect(ctx, x + 55, y + 6, 4, 5, G);
-        pxRect(ctx, x + 56, y + 8, 2, 2, N);
+        // 紫紅頸圈＋小鈴鐺
+        px(ctx, x + 42, y + 35, 14, 4, K);
+        px(ctx, x + 43, y + 36, 12, 2, C);
+        px(ctx, x + 48, y + 38, 5, 5, K);
+        px(ctx, x + 49, y + 39, 3, 3, mood.bell);
 
-        // 腮紅
-        pxRect(ctx, x + 39, y + 25, 4, 2, R);
-        pxRect(ctx, x + 54, y + 25, 4, 2, R);
+        // 頭（白底＋虎斑額紋＋耳仔）
+        px(ctx, x + 39, y + 25, 22, 14, K);
+        px(ctx, x + 40, y + 26, 20, 12, W);
+        px(ctx, x + 40, y + 26, 9, 6, T);
+        px(ctx, x + 52, y + 26, 8, 5, T);
+        px(ctx, x + 49, y + 26, 3, 5, W);
+        px(ctx, x + 42, y + 27, 2, 4, D);
+        px(ctx, x + 56, y + 27, 2, 3, D);
 
-        // 粉紅鼻
-        pxRect(ctx, x + 48, y + 24, 4, 2, N);
+        // 耳仔
+        px(ctx, x + 40, y + 21, 5, 5, K);
+        px(ctx, x + 41, y + 22, 3, 3, T);
+        px(ctx, x + 54, y + 21, 5, 5, K);
+        px(ctx, x + 55, y + 22, 3, 3, T);
 
-        // 眼睛
+        // 粉紅鼻＋小嘴
+        px(ctx, x + 51, y + 32, 3, 2, P);
+        px(ctx, x + 50, y + 35, 5, 1, D);
+
+        // 表情眼睛
         if (mood.eyes === 'happy') {
-          pxRect(ctx, x + 41, y + 21, 5, 2, O);
-          pxRect(ctx, x + 52, y + 21, 5, 2, O);
+          px(ctx, x + 44, y + 31, 4, 2, K);
+          px(ctx, x + 55, y + 31, 4, 2, K);
         } else if (mood.eyes === 'sleep') {
-          pxRect(ctx, x + 41, y + 22, 5, 1, '#78716c');
-          pxRect(ctx, x + 52, y + 22, 5, 1, '#78716c');
+          px(ctx, x + 44, y + 32, 4, 1, '#94a3b8');
+          px(ctx, x + 55, y + 32, 4, 1, '#94a3b8');
         } else if (mood.eyes === 'wide') {
-          pxRect(ctx, x + 41, y + 18, 6, 6, O);
-          pxRect(ctx, x + 42, y + 19, 4, 4, E);
-          pxRect(ctx, x + 44, y + 19, 2, 2, '#ffffff');
-          pxRect(ctx, x + 52, y + 18, 6, 6, O);
-          pxRect(ctx, x + 53, y + 19, 4, 4, E);
-          pxRect(ctx, x + 55, y + 19, 2, 2, '#ffffff');
+          px(ctx, x + 44, y + 29, 4, 4, K);
+          px(ctx, x + 45, y + 30, 2, 2, E);
+          px(ctx, x + 55, y + 29, 4, 4, K);
+          px(ctx, x + 56, y + 30, 2, 2, E);
         } else {
-          pxRect(ctx, x + 41, y + 19, 5, 5, O);
-          pxRect(ctx, x + 42, y + 20, 3, 3, E);
-          pxRect(ctx, x + 44, y + 20, 1, 1, '#ffffff');
-          pxRect(ctx, x + 52, y + 19, 5, 5, O);
-          pxRect(ctx, x + 53, y + 20, 3, 3, E);
-          pxRect(ctx, x + 55, y + 20, 1, 1, '#ffffff');
-        }
-
-        // 嘴巴
-        if (mood.mouth === 'o') {
-          pxRect(ctx, x + 48, y + 27, 3, 3, O);
-          pxRect(ctx, x + 49, y + 28, 1, 1, N);
-        } else if (mood.mouth === 'open') {
-          pxRect(ctx, x + 47, y + 27, 5, 3, O);
-          pxRect(ctx, x + 48, y + 28, 3, 2, N);
-        } else if (mood.mouth === 'flat') {
-          pxRect(ctx, x + 47, y + 28, 5, 1, O);
-        } else {
-          pxRect(ctx, x + 46, y + 27, 3, 1, O);
-          pxRect(ctx, x + 50, y + 27, 3, 1, O);
+          // 1.jpeg 招牌眯眼
+          px(ctx, x + 43, y + 31, 6, 2, K);
+          px(ctx, x + 54, y + 31, 6, 2, K);
         }
 
         ctx.restore();
@@ -659,17 +660,17 @@
         try {
           if (!pxCtx || !pxCanvas) return;
           var mood = MOODS[moodIdx % MOODS.length];
-          var maxX = pxCanvas.width - 74;
-          var speed = (mood.eyes === 'sleep') ? 0.45 : 1.35;
+          var maxX = pxCanvas.width - 72;
+          var speed = (mood.eyes === 'sleep') ? 0.35 : 1.05;
           catX += catDir * speed;
           if (catX >= maxX) { catX = maxX; catDir = -1; }
           if (catX <= 6) { catX = 6; catDir = 1; }
           tick++;
-          if (tick % 6 === 0) catFrame++;
-          if (tick % 240 === 0) { moodIdx = (moodIdx + 1) % MOODS.length; updateMoodLabel(); }
+          if (tick % 8 === 0) catFrame++;
+          if (tick % 260 === 0) { moodIdx = (moodIdx + 1) % MOODS.length; updateMoodLabel(); }
           pxCtx.clearRect(0, 0, pxCanvas.width, pxCanvas.height);
-          var bob = (catFrame % 2 === 0) ? 0 : -2;
-          drawCuteXiaoBao(pxCtx, catX, 10 + bob, catDir, catFrame, mood);
+          var bob = (catFrame % 2 === 0) ? 0 : -1;
+          drawStretchXiaoBao(pxCtx, catX, 8 + bob, catDir, catFrame, mood);
         } catch (e) {}
       }
 
@@ -679,7 +680,7 @@
       loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
       fetchNews(currentCat);
       setInterval(updateClock, 1000);
-      setInterval(animatePixelCat, 70);
+      setInterval(animatePixelCat, 75);
       setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
       setInterval(function () { fetchWeather(); fetchFx(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
       setInterval(pixelShift, 120000);
