@@ -90,7 +90,7 @@
     .fc-temp { font-size: 11.5px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
     .fc-min { font-size: 9.5px; color: #9ca3af; }
 
-    /* 小寶巡邏中（日曆正下方 · 伸懶腰像素貓＋多動作） */
+    /* 小寶巡邏中（日曆正下方 · PNG Sprite Sheet 版） */
     .cat-card {
       position: relative;
       height: 128px;
@@ -204,7 +204,7 @@
           <span>小寶巡邏中</span>
           <span class="cat-mood" id="cat-mood">伸懶腰</span>
         </div>
-        <canvas id="pixel-cat-canvas" width="480" height="110"></canvas>
+        <canvas id="pixel-cat-canvas" width="560" height="120"></canvas>
         <div class="cat-tip">撳小寶轉動作</div>
       </div>
       <div class="card">
@@ -524,168 +524,19 @@
         } catch (e) {}
       }
 
-      // 小寶像素精靈（主體用 1_2.jpeg 伸懶腰小寶，配合 1.jpeg 多動作循環）
+      // 小寶巡邏中（PNG Sprite Sheet 版）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
-      var catX = 24, catDir = 1, animPhase = 0, modeIdx = 0, tick = 0;
+      var spriteImg = new Image();
+      var spriteReady = false;
+      spriteImg.onload = function () { spriteReady = true; };
+      spriteImg.src = './xiaobao-sheet.png'; // 請上傳透明底 4 格橫排 sprite 至 repo 同層
+
+      var catX = 24, catDir = 1, modeIdx = 0, tick = 0;
       var MODES = [
-        { label: '伸懶腰',   action: 'stretch', speed: 0.45 },
-        { label: '巡邏行路', action: 'walk',    speed: 1.35 },
-        { label: '跳躍一下', action: 'hop',     speed: 1.75 },
-        { label: '坐定眨眼', action: 'sit',     speed: 0 },
-        { label: '趴低休息', action: 'loaf',    speed: 0 }
-      ];
-      function dot(ctx, x, y, color) {
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, 2, 2);
-      }
-      function drawGrid(ctx, ox, oy, dir, rows, palette) {
-        var h = rows.length, w = rows[0].length;
-        for (var r = 0; r < h; r++) {
-          var line = rows[r];
-          for (var c = 0; c < w; c++) {
-            var ch = line.charAt(c);
-            if (ch === '.' || !palette[ch]) continue;
-            var drawC = (dir === -1) ? (w - 1 - c) : c;
-            dot(ctx, ox + drawC * 2, oy + r * 2, palette[ch]);
-          }
-        }
-      }
-      var PAL = {
-        K: '#141214', // 黑框
-        W: '#f8fafc', // 白底
-        T: '#6f6154', // 灰啡虎斑
-        D: '#3c3229', // 深虎斑條紋
-        E: '#eab0a6', // 耳仔內粉
-        N: '#f3a4b5', // 粉紅鼻
-        C: '#8b4a7a', // 紫紅頸圈
-        B: '#facc15'  // 金鈴鐺
-      };
-      // 1_2.jpeg 伸懶腰小寶（36x28 邏輯格，放大 2x 清晰）
-      var STRETCH_A = [
-        '.......KK.......................',
-        '......KDDK......................',
-        '......KTTK......................',
-        '.....KDDDK......................',
-        '.....KTTK.......................',
-        '.....KDDK.......................',
-        '....KTTK........................',
-        '....KDDK........................',
-        '....KTTKK.......................',
-        '....KDDTTKK.....................',
-        '...KTTDTTTDKK...................',
-        '...KDDTTDTTTDKK.................',
-        '..KTTDTTDTTTDTTKK...............',
-        '..KDDTTDTTDTTTDTTK..............',
-        '..KTTDTTDTTDTTTDTTK...KK....KK..',
-        '..KDDTTDTTDTTTDTTTK..KETK..KETK.',
-        '..KTTDTTDTTDTTTDTTTK.KTTTKKTDDTK',
-        '..KWWKTTDTTDTTTDTTTK.KTDWTTWDTTK',
-        '..KWWKWWKTTDTTDTTTDTKWTDWTTWDTTK',
-        '..KWWKWWKWWKKKTTDTTTKWWKWWKWWWTK',
-        '..KWWKWWKWWWK.KTTDTKWWKCCKCCKWWK',
-        '..KWWK.KWWWK..KTTTKWWWKCBKCCKWWK',
-        '..KWWK.KWWWK..KWWKWWWWWWWWWWWWWK',
-        '..KWWK.KWWWK..KWWWWWWWWWWWWWWWWK',
-        '..KKKK.KKKKK..KWWWWWWWWWWWWWWWWK',
-        '..............KWWWWWWWWWWWWWWWWK',
-        '..............KKKKKKKKKKKKKKKKKK'
-      ];
-      var STRETCH_B = [
-        '......KK........................',
-        '.....KDDK.......................',
-        '.....KTTK.......................',
-        '.....KDDK.......................',
-        '....KTTK........................',
-        '....KDDK........................',
-        '....KTTK........................',
-        '....KDDK........................',
-        '....KTTKK.......................',
-        '....KDDTTKK.....................',
-        '...KTTDTTTDKK...................',
-        '...KDDTTDTTTDKK.................',
-        '..KTTDTTDTTTDTTKK...............',
-        '..KDDTTDTTDTTTDTTK..............',
-        '..KTTDTTDTTDTTTDTTK...KK....KK..',
-        '..KDDTTDTTDTTTDTTTK..KETK..KETK.',
-        '..KTTDTTDTTDTTTDTTTK.KTTTKKTDDTK',
-        '..KWWKTTDTTDTTTDTTTK.KTDWTTWDTTK',
-        '..KWWKWWKTTDTTDTTTDTKWTDWTTWDTTK',
-        '..KWWKWWKWWKKKTTDTTTKWWKWWKWWWTK',
-        '..KWWKWWKWWWK.KTTDTKWWKCCKCCKWWK',
-        '..KWWK.KWWWK..KTTTKWWWKCBKCCKWWK',
-        '..KWWK.KWWWK..KWWWWWWWWWWWWWWWWK',
-        '..KWWK.KWWWK..KWWWWWWWWWWWWWWWWK',
-        '..KKKK.KKKKK..KWWWWWWWWWWWWWWWWK',
-        '..............KWWWWWWWWWWWWWWWWK',
-        '..............KKKKKKKKKKKKKKKKKK'
-      ];
-      var WALK_A = [
-        '.....KK.........................',
-        '....KDDK........................',
-        '....KTTK........................',
-        '....KDDKK.......................',
-        '....KTTDTTKK....................',
-        '....KDDTTTDTTKK.................',
-        '....KTTDTTDTTTDKK...KK....KK....',
-        '....KDDTTDTTDTTTDK.KETK..KETK...',
-        '....KTTDTTDTTTDTTTKTTTKKTDDTK...',
-        '....KWWKTTDTTDTTTDKTDWTTWDTTK...',
-        '....KWWKWWKTTDTTDTTKWWKWWKWWK...',
-        '....KWWKWWKWWKTTDTKWWKCCKCCKWWK.',
-        '....KWWK.KWWWKTTTKWWWWKCBKWWWWWK',
-        '....KWWK.KWWWKWWKWWWWWWWWWWWWWWK',
-        '....KKKK.KKKKKWWKWWWWWWWWWWWWWWK',
-        '.............KKKKWWWWWWWWWWWWWWK',
-        '................KKKKKKKKKKKKKKKK'
-      ];
-      var WALK_B = [
-        '......KK........................',
-        '.....KDDK.......................',
-        '.....KTTK.......................',
-        '.....KDDKK......................',
-        '....KTTDTTKK....................',
-        '....KDDTTTDTTKK.................',
-        '....KTTDTTDTTTDKK...KK....KK....',
-        '....KDDTTDTTDTTTDK.KETK..KETK...',
-        '....KTTDTTDTTTDTTTKTTTKKTDDTK...',
-        '....KWWKTTDTTDTTTDKTDWTTWDTTK...',
-        '....KWWKWWKTTDTTDTTKWWKWWKWWK...',
-        '....KWWKWWKWWKTTDTKWWKCCKCCKWWK.',
-        '.....KWWK.KWWKTTTKWWWWKCBKWWWWWK',
-        '.....KWWK.KWWKWWKWWWWWWWWWWWWWWK',
-        '.....KKKK.KKKKWWKWWWWWWWWWWWWWWK',
-        '.............KKKKWWWWWWWWWWWWWWK',
-        '................KKKKKKKKKKKKKKKK'
-      ];
-      var SIT_SPRITE = [
-        '..........KK....KK..............',
-        '.........KETK..KETK.............',
-        '.........KTTTKKTDDTK............',
-        '.........KTDWTTWDTTK............',
-        '.........KWWKWWKWWWTK...........',
-        '.........KWWKCCKCCKWWK..........',
-        '....KK...KWWWWKCBKWWWWK.........',
-        '...KDDK..KWWWWWWWWWWWWK.........',
-        '...KTTK..KWWWWWWWWWWWWK.........',
-        '...KDDKK.KTTDTTDTTDTTTK.........',
-        '....KTTDTTDTTDTTDTTTDTK.........',
-        '....KDDTTDTTDTTDTTTDTTK.........',
-        '....KWWWWWWWWWWWWWWWWWK.........',
-        '....KWWWWWWWWWWWWWWWWWK.........',
-        '....KKKKKKKKKKKKKKKKKKK.........'
-      ];
-      var LOAF_SPRITE = [
-        '..............KK....KK..........',
-        '.............KETK..KETK.........',
-        '.............KTTTKKTDDTK........',
-        '.............KTDWTTWDTTK........',
-        '.............KWWKWWKWWWTK.......',
-        '....KKKKKK...KWWKCCKCCKWWK......',
-        '...KDDTTTDK..KWWWWKCBKWWWWK.....',
-        '..KTTDTTTDTTKKWWWWWWWWWWWWK.....',
-        '..KWWWWWWWWWWWWWWWWWWWWWWWK.....',
-        '..KKKKKKKKKKKKKKKKKKKKKKKKK.....'
+        { label: '伸懶腰',   speed: 0.7, fpsDiv: 10 },
+        { label: '巡邏行路', speed: 1.4, fpsDiv: 7 },
+        { label: '慢步發呆', speed: 0.35, fpsDiv: 14 }
       ];
       function updateModeLabel() {
         var m = MODES[modeIdx % MODES.length];
@@ -695,50 +546,46 @@
         modeIdx++;
         updateModeLabel();
       };
-      function animatePixelCat() {
+      function drawSpriteCat() {
         try {
           if (!pxCtx || !pxCanvas) return;
-          var m = MODES[modeIdx % MODES.length];
-          var spriteW = 64;
-          var maxX = pxCanvas.width - spriteW - 10;
-
-          if (m.speed > 0) {
-            catX += catDir * m.speed;
-            if (catX >= maxX) { catX = maxX; catDir = -1; }
-            if (catX <= 10) { catX = 10; catDir = 1; }
-          }
-
-          tick++;
-          if (tick % 8 === 0) animPhase++;
-          if (tick % 320 === 0) { modeIdx = (modeIdx + 1) % MODES.length; updateModeLabel(); }
-
           pxCtx.clearRect(0, 0, pxCanvas.width, pxCanvas.height);
 
           // 柔和地面線
           pxCtx.fillStyle = 'rgba(255,255,255,0.16)';
-          pxCtx.fillRect(14, 98, pxCanvas.width - 28, 2);
+          pxCtx.fillRect(16, 106, pxCanvas.width - 32, 2);
 
-          var sprite = STRETCH_A;
-          var offsetY = 38;
-          if (m.action === 'stretch') {
-            sprite = (animPhase % 2 === 0) ? STRETCH_A : STRETCH_B;
-            offsetY = 38;
-          } else if (m.action === 'walk') {
-            sprite = (animPhase % 2 === 0) ? WALK_A : WALK_B;
-            offsetY = 58;
-          } else if (m.action === 'hop') {
-            sprite = (animPhase % 2 === 0) ? WALK_A : STRETCH_A;
-            var hop = Math.abs(Math.sin(tick * 0.14)) * 18;
-            offsetY = 58 - hop;
-          } else if (m.action === 'sit') {
-            sprite = SIT_SPRITE;
-            offsetY = 64;
-          } else {
-            sprite = LOAF_SPRITE;
-            offsetY = 74;
+          if (!spriteReady) {
+            pxCtx.fillStyle = 'rgba(252,231,243,0.6)';
+            pxCtx.font = '13px -apple-system, sans-serif';
+            pxCtx.fillText('請上傳透明底像素貓 sprite：./xiaobao-sheet.png', 18, 64);
+            return;
           }
 
-          drawGrid(pxCtx, Math.round(catX), Math.round(offsetY), catDir, sprite, PAL);
+          var m = MODES[modeIdx % MODES.length];
+          var frames = 4;
+          var fw = spriteImg.width / frames;
+          var fh = spriteImg.height;
+          var frameIdx = Math.floor(tick / m.fpsDiv) % frames;
+
+          var drawH = 96;
+          var drawW = (fw / fh) * drawH;
+          var maxX = pxCanvas.width - drawW - 14;
+
+          catX += catDir * m.speed;
+          if (catX >= maxX) { catX = maxX; catDir = -1; }
+          if (catX <= 14) { catX = 14; catDir = 1; }
+
+          pxCtx.save();
+          if (catDir === -1) {
+            pxCtx.translate(catX + drawW, 10);
+            pxCtx.scale(-1, 1);
+            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, 0, 0, drawW, drawH);
+          } else {
+            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, catX, 10, drawW, drawH);
+          }
+          pxCtx.restore();
+          tick++;
         } catch (e) {}
       }
 
@@ -748,7 +595,7 @@
       loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
       fetchNews(currentCat);
       setInterval(updateClock, 1000);
-      setInterval(animatePixelCat, 75);
+      setInterval(drawSpriteCat, 50);
       setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
       setInterval(function () { fetchWeather(); fetchFx(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
       setInterval(pixelShift, 120000);
