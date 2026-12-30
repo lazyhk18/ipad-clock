@@ -25,7 +25,7 @@
     #app-wrapper {
       width: 100%;
       height: 100%;
-      padding: 20px 26px;
+      padding: 18px 24px;
       position: relative;
       transition: transform 2s ease-in-out;
     }
@@ -36,23 +36,23 @@
     }
     .left-panel {
       float: left;
-      width: 57%;
+      width: 60%;
       height: 100%;
-      padding-right: 22px;
+      padding-right: 20px;
       border-right: 1px solid rgba(255,255,255,0.1);
     }
     .right-panel {
       float: right;
-      width: 43%;
+      width: 40%;
       height: 100%;
-      padding-left: 22px;
+      padding-left: 20px;
     }
 
     /* 頂部問候 */
     .top-bar {
-      font-size: 17px;
+      font-size: 16px;
       color: #9ca3af;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .top-bar .greeting {
       color: #fbbf24;
@@ -60,56 +60,56 @@
     }
     .top-bar .update-time {
       float: right;
-      font-size: 13px;
+      font-size: 12px;
       color: #6b7280;
+      line-height: 22px;
     }
 
-    /* 大時鐘與日期 */
+    /* 時鐘與日期 */
     .clock-box {
-      margin-top: 4px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .time-main {
-      font-size: 112px;
+      font-size: 96px;
       font-weight: 700;
-      line-height: 0.95;
+      line-height: 0.94;
       letter-spacing: -3px;
       color: #ffffff;
     }
     .time-sec {
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 400;
       color: #9ca3af;
       margin-left: 6px;
     }
     .date-row {
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .date-line {
-      font-size: 23px;
+      font-size: 20px;
       font-weight: 500;
       color: #e5e7eb;
       display: inline-block;
     }
     .lunar-line {
-      font-size: 16px;
+      font-size: 15px;
       color: #93c5fd;
       display: inline-block;
-      margin-left: 12px;
+      margin-left: 10px;
     }
 
-    /* 加強版天氣卡片 */
+    /* 天氣主卡 + 每小時預報 */
     .weather-card {
       background-color: rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      padding: 16px 20px;
-      margin-top: 12px;
+      border-radius: 15px;
+      padding: 13px 16px;
+      margin-bottom: 11px;
     }
     .weather-top {
-      margin-bottom: 12px;
+      margin-bottom: 9px;
     }
     .weather-temp {
-      font-size: 52px;
+      font-size: 46px;
       font-weight: 700;
       color: #ffffff;
       float: left;
@@ -117,91 +117,105 @@
     }
     .weather-desc {
       float: left;
-      margin-left: 16px;
-      padding-top: 2px;
+      margin-left: 14px;
+      padding-top: 1px;
     }
     .weather-status {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 600;
       color: #fbbf24;
     }
     .weather-meta {
-      font-size: 14px;
+      font-size: 13px;
       color: #9ca3af;
-      margin-top: 4px;
+      margin-top: 2px;
     }
     .weather-grid {
       border-top: 1px solid rgba(255,255,255,0.08);
       border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding: 10px 0;
-      margin-bottom: 10px;
+      padding: 7px 0;
+      margin-bottom: 9px;
     }
     .w-stat {
       float: left;
       width: 33.33%;
-      font-size: 13px;
+      font-size: 12px;
       color: #9ca3af;
-      line-height: 1.7;
+      line-height: 1.65;
     }
     .w-stat span {
       color: #f3f4f6;
       font-weight: 600;
     }
-    .forecast-item {
+    .hourly-title {
+      font-size: 12px;
+      color: #93c5fd;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .hourly-item {
       float: left;
-      width: 20%;
+      width: 16.66%;
       text-align: center;
+      padding: 5px 2px;
+      border-radius: 9px;
+      background-color: rgba(255,255,255,0.04);
     }
-    .fc-day {
-      font-size: 13px;
-      color: #9ca3af;
-      margin-bottom: 2px;
+    .hr-time {
+      font-size: 12px;
+      color: #d1d5db;
+      font-weight: 600;
     }
-    .fc-cond {
+    .hr-cond {
+      font-size: 11px;
+      color: #fbbf24;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hr-temp {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+    .hr-rain {
       font-size: 11px;
       color: #60a5fa;
-      margin-bottom: 2px;
-    }
-    .fc-temp {
-      font-size: 15px;
-      font-weight: 600;
-      color: #f3f4f6;
-    }
-    .fc-min {
-      font-size: 13px;
-      color: #9ca3af;
+      margin-top: 1px;
     }
 
-    /* 即時新聞區塊（左下方） */
+    /* 即時新聞 */
     .news-card {
       background-color: rgba(255, 255, 255, 0.05);
-      border-radius: 16px;
-      padding: 14px 18px;
-      margin-top: 14px;
-      height: 225px;
+      border-radius: 15px;
+      padding: 11px 16px;
+      height: 192px;
       overflow: hidden;
     }
     .news-header {
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding-bottom: 6px;
+      padding-bottom: 5px;
     }
     .news-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: #fbbf24;
       float: left;
-      line-height: 24px;
+      line-height: 22px;
     }
     .news-tabs {
       float: right;
     }
     .news-tab {
       display: inline-block;
-      font-size: 12px;
-      padding: 3px 10px;
+      font-size: 11px;
+      padding: 2px 9px;
       margin-left: 4px;
-      border-radius: 10px;
+      border-radius: 9px;
       background-color: rgba(255,255,255,0.08);
       color: #d1d5db;
       cursor: pointer;
@@ -215,37 +229,40 @@
       list-style: none;
     }
     .news-list li {
-      font-size: 14px;
-      line-height: 1.45;
+      font-size: 13px;
+      line-height: 1.4;
       color: #e5e7eb;
-      padding: 6px 0;
+      padding: 5px 0;
       border-bottom: 1px dashed rgba(255,255,255,0.07);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .news-list li:last-child {
-      border-bottom: none;
-    }
+    .news-list li:last-child { border-bottom: none; }
     .news-time {
-      font-size: 12px;
+      font-size: 11px;
       color: #6b7280;
       margin-right: 6px;
     }
     .news-empty {
       color: #9ca3af;
       font-size: 13px;
-      padding-top: 12px;
+      padding-top: 10px;
     }
 
-    /* 右側月曆 */
+    /* 右側：縮小版月曆 */
+    .cal-card {
+      background-color: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      padding: 11px 14px;
+      margin-bottom: 11px;
+    }
     .cal-header {
       text-align: center;
-      font-size: 24px;
+      font-size: 17px;
       font-weight: 700;
       color: #ffffff;
-      margin-top: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
     .cal-table {
       width: 100%;
@@ -253,17 +270,17 @@
       table-layout: fixed;
     }
     .cal-table th {
-      font-size: 15px;
+      font-size: 12px;
       color: #9ca3af;
       font-weight: 500;
-      padding-bottom: 10px;
+      padding-bottom: 5px;
     }
     .cal-table th.sun { color: #f87171; }
     .cal-table th.sat { color: #60a5fa; }
     .cal-table td {
       text-align: center;
-      height: 58px;
-      font-size: 20px;
+      height: 35px;
+      font-size: 14px;
       color: #d1d5db;
       vertical-align: middle;
     }
@@ -272,10 +289,10 @@
     .cal-table td.sat { color: #93c5fd; }
     .cal-table td span.day-num {
       display: inline-block;
-      width: 40px;
-      height: 40px;
-      line-height: 40px;
-      border-radius: 20px;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      border-radius: 14px;
     }
     .cal-table td.today span.day-num {
       background-color: #f59e0b;
@@ -283,28 +300,56 @@
       font-weight: 700;
     }
 
-    /* 右下角小資訊卡 */
+    /* 日出日落卡片 */
     .sun-card {
-      margin-top: 18px;
-      background-color: rgba(255,255,255,0.05);
-      border-radius: 14px;
-      padding: 14px 18px;
+      background-color: rgba(255,255,255,0.06);
+      border-radius: 15px;
+      padding: 12px 16px;
+      margin-bottom: 11px;
     }
-    .sun-row {
-      font-size: 14px;
-      color: #d1d5db;
-      margin-bottom: 6px;
-    }
-    .sun-row strong {
+    .sun-title {
+      font-size: 13px;
+      font-weight: 700;
       color: #fbbf24;
+      margin-bottom: 8px;
     }
+    .sun-col {
+      float: left;
+      width: 33.33%;
+      text-align: center;
+    }
+    .sun-label {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .sun-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    /* 5 日預報卡片 */
+    .forecast-card {
+      background-color: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      padding: 11px 12px;
+    }
+    .forecast-item {
+      float: left;
+      width: 20%;
+      text-align: center;
+    }
+    .fc-day { font-size: 12px; color: #9ca3af; }
+    .fc-cond { font-size: 10px; color: #60a5fa; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fc-temp { font-size: 14px; font-weight: 700; color: #f3f4f6; margin-top: 2px; }
+    .fc-min { font-size: 11px; color: #9ca3af; }
+
     .tip-text {
-      font-size: 12px;
+      font-size: 11px;
       color: #6b7280;
-      line-height: 1.5;
-      margin-top: 8px;
-      border-top: 1px solid rgba(255,255,255,0.06);
-      padding-top: 8px;
+      text-align: center;
+      margin-top: 9px;
     }
 
     #night-overlay {
@@ -323,7 +368,7 @@
     <!-- 左邊 -->
     <div class="left-panel">
       <div class="top-bar clearfix">
-        <span class="greeting" id="greeting">早安</span> · 祝你今日好心情
+        <span class="greeting" id="greeting">晚安</span> · 祝你今日好心情
         <span class="update-time" id="last-sync">更新中...</span>
       </div>
 
@@ -335,7 +380,7 @@
         </div>
       </div>
 
-      <!-- 加強版天氣 -->
+      <!-- 天氣詳情 + 每小時預報 -->
       <div class="weather-card">
         <div class="weather-top clearfix">
           <div class="weather-temp" id="w-temp">--°</div>
@@ -352,12 +397,13 @@
           <div class="w-stat">紫外線：<span id="w-uv">--</span></div>
           <div class="w-stat">今日氣溫：<span id="w-minmax">--° / --°</span></div>
         </div>
-        <div class="forecast-row clearfix" id="w-forecast">
-          <div class="forecast-item"><div class="fc-day">--</div><div class="fc-temp">--°</div></div>
+        <div class="hourly-title">每小時預報（每 3 小時）</div>
+        <div class="clearfix" id="w-hourly">
+          <div class="hourly-item"><div class="hr-time">--:--</div><div class="hr-temp">--°</div></div>
         </div>
       </div>
 
-      <!-- 即時新聞 -->
+      <!-- RTHK 即時新聞 -->
       <div class="news-card">
         <div class="news-header clearfix">
           <div class="news-title">香港電台即時新聞</div>
@@ -375,29 +421,50 @@
 
     <!-- 右邊 -->
     <div class="right-panel">
-      <div class="cal-header" id="cal-header">---- 年 -- 月</div>
-      <table class="cal-table">
-        <thead>
-          <tr>
-            <th class="sun">日</th>
-            <th>一</th>
-            <th>二</th>
-            <th>三</th>
-            <th>四</th>
-            <th>五</th>
-            <th class="sat">六</th>
-          </tr>
-        </thead>
-        <tbody id="cal-body"></tbody>
-      </table>
+      <!-- 縮小版月曆 -->
+      <div class="cal-card">
+        <div class="cal-header" id="cal-header">---- 年 -- 月</div>
+        <table class="cal-table">
+          <thead>
+            <tr>
+              <th class="sun">日</th>
+              <th>一</th>
+              <th>二</th>
+              <th>三</th>
+              <th>四</th>
+              <th>五</th>
+              <th class="sat">六</th>
+            </tr>
+          </thead>
+          <tbody id="cal-body"></tbody>
+        </table>
+      </div>
 
+      <!-- 日出日落 -->
       <div class="sun-card">
-        <div class="sun-row">日出：<strong id="w-sunrise">--:--</strong> &nbsp;&nbsp;|&nbsp;&nbsp; 日落：<strong id="w-sunset">--:--</strong></div>
-        <div class="tip-text">
-          資料來源：Open-Meteo（天氣）及 RTHK（新聞）。<br>
-          天氣與新聞每 30 分鐘自動更新；夜晚 11 點至朝早 7 點自動調暗護眼。
+        <div class="sun-title">日照時間 · 九龍城區</div>
+        <div class="clearfix">
+          <div class="sun-col">
+            <div class="sun-label">日出</div>
+            <div class="sun-val" id="w-sunrise">--:--</div>
+          </div>
+          <div class="sun-col">
+            <div class="sun-label">日落</div>
+            <div class="sun-val" id="w-sunset">--:--</div>
+          </div>
+          <div class="sun-col">
+            <div class="sun-label">晝長</div>
+            <div class="sun-val" id="w-daylight">--:--</div>
+          </div>
         </div>
       </div>
+
+      <!-- 5 日預報 -->
+      <div class="forecast-card clearfix" id="w-forecast">
+        <div class="forecast-item"><div class="fc-day">--</div><div class="fc-temp">--°</div></div>
+      </div>
+
+      <div class="tip-text">23:00–07:00 自動調暗 · 每 30 分鐘更新</div>
     </div>
   </div>
 
@@ -433,8 +500,7 @@
         else greet = '夜深了';
         document.getElementById('greeting').innerHTML = greet;
 
-        var overlay = document.getElementById('night-overlay');
-        overlay.style.display = (h >= 23 || h < 7) ? 'block' : 'none';
+        document.getElementById('night-overlay').style.display = (h >= 23 || h < 7) ? 'block' : 'none';
 
         var dateKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
         if (dateKey !== lastDateStr) {
@@ -524,9 +590,19 @@
         return isoStr.split('T')[1].substring(0, 5);
       }
 
+      function calcDaylight(sunriseIso, sunsetIso) {
+        if (!sunriseIso || !sunsetIso) return '--:--';
+        var sr = new Date(sunriseIso);
+        var ss = new Date(sunsetIso);
+        var diffMin = Math.round((ss.getTime() - sr.getTime()) / 60000);
+        if (isNaN(diffMin) || diffMin <= 0) return '--:--';
+        return Math.floor(diffMin / 60) + 'h' + pad2(diffMin % 60) + 'm';
+      }
+
       function fetchWeather() {
         var url = 'https://api.open-meteo.com/v1/forecast?latitude=22.3282&longitude=114.1915' +
           '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+          '&hourly=temperature_2m,weather_code,precipitation_probability' +
           '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset' +
           '&timezone=Asia%2FHong_Kong&forecast_days=5';
 
@@ -538,6 +614,7 @@
               var data = JSON.parse(xhr.responseText);
               var c = data.current;
               var d = data.daily;
+              var hData = data.hourly;
 
               document.getElementById('w-temp').innerHTML = Math.round(c.temperature_2m) + '°';
               document.getElementById('w-status').innerHTML = getWeatherText(c.weather_code);
@@ -547,18 +624,48 @@
               document.getElementById('w-rain').innerHTML = (d.precipitation_probability_max[0] || 0) + '%';
               document.getElementById('w-uv').innerHTML = d.uv_index_max[0] !== undefined ? d.uv_index_max[0].toFixed(1) : '--';
               document.getElementById('w-minmax').innerHTML = Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°';
+
               document.getElementById('w-sunrise').innerHTML = formatIsoTime(d.sunrise[0]);
               document.getElementById('w-sunset').innerHTML = formatIsoTime(d.sunset[0]);
+              document.getElementById('w-daylight').innerHTML = calcDaylight(d.sunrise[0], d.sunset[0]);
 
+              // 每小時預報：由依家起每 3 小時取 6 格
+              var nowPrefix = c.time ? c.time.substring(0, 13) : '';
+              var startIdx = 0;
+              if (hData && hData.time && nowPrefix) {
+                for (var k = 0; k < hData.time.length; k++) {
+                  if (hData.time[k].substring(0, 13) >= nowPrefix) {
+                    startIdx = k;
+                    break;
+                  }
+                }
+                var hrHtml = '';
+                var shown = 0;
+                for (var idx = startIdx; idx < hData.time.length && shown < 6; idx += 3) {
+                  var hrLabel = formatIsoTime(hData.time[idx]);
+                  var hrTemp = Math.round(hData.temperature_2m[idx]);
+                  var hrCond = getWeatherText(hData.weather_code[idx]);
+                  var hrRain = hData.precipitation_probability ? (hData.precipitation_probability[idx] || 0) : 0;
+                  hrHtml += '<div class="hourly-item">' +
+                    '<div class="hr-time">' + hrLabel + '</div>' +
+                    '<div class="hr-cond">' + hrCond + '</div>' +
+                    '<div class="hr-temp">' + hrTemp + '°</div>' +
+                    '<div class="hr-rain">' + hrRain + '%</div>' +
+                  '</div>';
+                  shown++;
+                }
+                document.getElementById('w-hourly').innerHTML = hrHtml;
+              }
+
+              // 5 日預報
               var fcHtml = '';
               for (var i = 0; i < 5; i++) {
                 var dParts = d.time[i].split('-');
                 var dt = new Date(parseInt(dParts[0], 10), parseInt(dParts[1], 10) - 1, parseInt(dParts[2], 10));
                 var dayName = (i === 0) ? '今日' : '週' + WEEK_SHORT[dt.getDay()];
-                var rainProb = d.precipitation_probability_max[i] || 0;
                 fcHtml += '<div class="forecast-item">' +
                   '<div class="fc-day">' + dayName + '</div>' +
-                  '<div class="fc-cond">' + getWeatherText(d.weather_code[i]) + (rainProb > 20 ? ' ' + rainProb + '%' : '') + '</div>' +
+                  '<div class="fc-cond">' + getWeatherText(d.weather_code[i]) + '</div>' +
                   '<div class="fc-temp">' + Math.round(d.temperature_2m_max[i]) + '°</div>' +
                   '<div class="fc-min">' + Math.round(d.temperature_2m_min[i]) + '°</div>' +
                 '</div>';
@@ -611,13 +718,9 @@
             }
           }
         };
-        xhr.onerror = function () {
-          listEl.innerHTML = '<li class="news-empty">未能連線新聞伺服器</li>';
-        };
         xhr.send();
       }
 
-      // 綁定新聞分頁切換
       var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
       for (var t = 0; t < tabs.length; t++) {
         tabs[t].onclick = function () {
@@ -639,7 +742,6 @@
         el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
       }
 
-      // 啟動
       updateClock();
       fetchWeather();
       fetchNews(currentCat);
