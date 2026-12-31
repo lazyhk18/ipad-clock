@@ -101,35 +101,35 @@
     .ars-cup { background-color: rgba(96,165,250,0.22); color: #93c5fd; }
     .ars-meta { float: right; font-size: 9.5px; color: #9ca3af; }
 
-    /* 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet 版） */
+    /* 小寶巡邏中（天空＋流動雲層飛行版） */
     .cat-card {
       position: relative;
       height: 126px;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(217,155,156,0.18) 0%, rgba(36,24,28,0.92) 100%);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(180deg, #1b3b6f 0%, #3b6ea5 55%, #8ecae6 100%);
+      border: 1px solid rgba(255,255,255,0.16);
       cursor: pointer;
     }
-    .cat-hud { position: relative; z-index: 3; font-size: 11.5px; color: #fce7f3; font-weight: 600; }
+    .cat-hud { position: relative; z-index: 3; font-size: 11.5px; color: #f8fafc; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.45); }
     .cat-mood {
       float: right;
       font-size: 10px;
       font-weight: 600;
-      color: #fbcfe8;
-      background-color: rgba(244,114,182,0.22);
+      color: #fef9c3;
+      background-color: rgba(15,23,42,0.38);
       padding: 1px 8px;
       border-radius: 9px;
     }
     #pixel-cat-canvas {
       position: absolute;
       left: 0;
-      bottom: 12px;
+      top: 0;
       width: 100%;
-      height: 92px;
+      height: 100%;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
-    .cat-tip { position: absolute; right: 10px; bottom: 2px; font-size: 9.5px; color: #9ca3af; }
+    .cat-tip { position: relative; z-index: 3; position: absolute; right: 10px; bottom: 3px; font-size: 9.5px; color: rgba(255,255,255,0.82); text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
     #night-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); pointer-events: none; display: none; z-index: 999; }
   </style>
 </head>
@@ -229,7 +229,7 @@
           <span>小寶巡邏中</span>
           <span class="cat-mood" id="cat-mood">伸懶腰</span>
         </div>
-        <canvas id="pixel-cat-canvas" width="560" height="120"></canvas>
+        <canvas id="pixel-cat-canvas" width="560" height="126"></canvas>
         <div class="cat-tip">撳小寶轉動作</div>
       </div>
       <div class="card">
@@ -535,8 +535,6 @@
         if (newsCache[cat] && newsCache[cat].length > 0) renderNewsItems(cat, newsCache[cat]);
         else listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
         var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.local;
-
-        // 路線 1：rss2json
         getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl), function (data) {
           if (data && data.status === 'ok' && data.items && data.items.length > 0) {
             renderNewsItems(cat, data.items);
@@ -546,7 +544,6 @@
         }, function () { fetchNewsProxy2(cat, feedUrl); }, 5000);
       }
       function fetchNewsProxy2(cat, feedUrl) {
-        // 路線 2：allorigins
         getJson('https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl), function (data) {
           var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
           if (items.length > 0) renderNewsItems(cat, items);
@@ -554,7 +551,6 @@
         }, function () { fetchNewsProxy3(cat, feedUrl); }, 5500);
       }
       function fetchNewsProxy3(cat, feedUrl) {
-        // 路線 3：corsproxy.io
         getText('https://corsproxy.io/?' + encodeURIComponent(feedUrl), function (xmlText) {
           var items = parseXmlItems(xmlText);
           renderNewsItems(cat, items);
@@ -576,7 +572,7 @@
         } catch (e) {}
       }
 
-      // 小寶巡邏中（SIUBO.png 5 格橫排 Sprite Sheet）
+      // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 天空流動雲層飛行版）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
       var spriteImg = new Image();
@@ -586,12 +582,26 @@
 
       var catX = 24, catDir = 1, modeIdx = 0, tick = 0;
       var MODES = [
-        { label: '伸懶腰',   frame: 0, speed: 0.4,  fpsDiv: 12 },
-        { label: '坐定眨眼', frame: 1, speed: 0,    fpsDiv: 12 },
-        { label: '巡邏行路', frame: 2, speed: 1.35, fpsDiv: 8  },
-        { label: '跳躍巡邏', frame: 3, speed: 1.75, fpsDiv: 8  },
-        { label: '趴低休息', frame: 4, speed: 0,    fpsDiv: 14 }
+        { label: '伸懶腰飛', frame: 0, speed: 0.45 },
+        { label: '御風滑翔', frame: 1, speed: 0    },
+        { label: '雲端巡邏', frame: 2, speed: 1.35 },
+        { label: '跳躍飛翔', frame: 3, speed: 1.75 },
+        { label: '浮雲小憩', frame: 4, speed: 0    }
       ];
+      var clouds = [
+        { x: 40,  y: 34, w: 72,  h: 16, speed: 0.85, alpha: 0.34 },
+        { x: 210, y: 78, w: 96,  h: 20, speed: 1.35, alpha: 0.46 },
+        { x: 390, y: 48, w: 64,  h: 14, speed: 0.65, alpha: 0.28 },
+        { x: 510, y: 96, w: 108, h: 22, speed: 1.65, alpha: 0.55 }
+      ];
+      var stars = [
+        { x: 60,  y: 26, r: 1.5 },
+        { x: 155, y: 42, r: 1.2 },
+        { x: 270, y: 24, r: 1.6 },
+        { x: 365, y: 36, r: 1.1 },
+        { x: 470, y: 28, r: 1.4 }
+      ];
+
       function updateModeLabel() {
         var m = MODES[modeIdx % MODES.length];
         document.getElementById('cat-mood').innerHTML = m.label;
@@ -600,18 +610,57 @@
         modeIdx++;
         updateModeLabel();
       };
+
+      function drawCloud(c) {
+        pxCtx.fillStyle = 'rgba(255,255,255,' + c.alpha + ')';
+        pxCtx.beginPath();
+        pxCtx.roundRect ? pxCtx.roundRect(c.x, c.y, c.w, c.h, c.h / 2) : pxCtx.fillRect(c.x, c.y, c.w, c.h);
+        pxCtx.fill();
+
+        pxCtx.beginPath();
+        pxCtx.arc(c.x + c.w * 0.28, c.y + 2, c.h * 0.62, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.56, c.y - 3, c.h * 0.78, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.78, c.y + 3, c.h * 0.52, 0, Math.PI * 2);
+        pxCtx.fill();
+      }
+
       function drawSpriteCat() {
         try {
           if (!pxCtx || !pxCanvas) return;
-          pxCtx.clearRect(0, 0, pxCanvas.width, pxCanvas.height);
+          var W = pxCanvas.width, H = pxCanvas.height;
+          pxCtx.clearRect(0, 0, W, H);
 
-          pxCtx.fillStyle = 'rgba(255,255,255,0.16)';
-          pxCtx.fillRect(16, 106, pxCanvas.width - 32, 2);
+          // 天空漸層
+          var skyGrad = pxCtx.createLinearGradient(0, 0, 0, H);
+          skyGrad.addColorStop(0, '#16325b');
+          skyGrad.addColorStop(0.58, '#2f6690');
+          skyGrad.addColorStop(1, '#81c3d7');
+          pxCtx.fillStyle = skyGrad;
+          pxCtx.fillRect(0, 0, W, H);
+
+          // 閃爍星點／高空微光
+          for (var s = 0; s < stars.length; s++) {
+            var st = stars[s];
+            var twinkle = 0.25 + 0.55 * Math.abs(Math.sin(tick * 0.05 + s));
+            pxCtx.fillStyle = 'rgba(255,255,255,' + twinkle.toFixed(2) + ')';
+            pxCtx.beginPath();
+            pxCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            pxCtx.fill();
+          }
+
+          // 後層流動雲
+          for (var i = 0; i < clouds.length; i++) {
+            var c = clouds[i];
+            c.x -= c.speed;
+            if (c.x + c.w + 24 < 0) c.x = W + 18;
+            drawCloud(c);
+          }
 
           if (!spriteReady) {
-            pxCtx.fillStyle = 'rgba(252,231,243,0.6)';
+            pxCtx.fillStyle = 'rgba(255,255,255,0.85)';
             pxCtx.font = '13px -apple-system, sans-serif';
-            pxCtx.fillText('載入中：./SIUBO.png', 18, 64);
+            pxCtx.fillText('載入中：./SIUBO.png', 18, 68);
+            tick++;
             return;
           }
 
@@ -621,9 +670,9 @@
           var fh = spriteImg.height;
           var frameIdx = m.frame;
 
-          var drawH = 96;
+          var drawH = 74;
           var drawW = (fw / fh) * drawH;
-          var maxX = pxCanvas.width - drawW - 14;
+          var maxX = W - drawW - 14;
 
           if (m.speed > 0) {
             catX += catDir * m.speed;
@@ -631,17 +680,33 @@
             if (catX <= 14) { catX = 14; catDir = 1; }
           }
 
-          var hopY = (m.frame === 3) ? (10 - Math.abs(Math.sin(tick * 0.14)) * 12) : 10;
+          var baseY = 26;
+          var floatOffset = Math.sin(tick * 0.09) * 7;
+          var hopOffset = (m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 9) : 0;
+          var flyY = baseY + floatOffset + hopOffset;
 
           pxCtx.save();
           if (catDir === -1) {
-            pxCtx.translate(catX + drawW, hopY);
+            pxCtx.translate(catX + drawW, flyY);
             pxCtx.scale(-1, 1);
             pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, 0, 0, drawW, drawH);
           } else {
-            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, catX, hopY, drawW, drawH);
+            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, catX, flyY, drawW, drawH);
           }
           pxCtx.restore();
+
+          // 前層輕薄氣流線（加強飛緊嘅速度感）
+          pxCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+          pxCtx.lineWidth = 1.5;
+          for (var g = 0; g < 2; g++) {
+            var gx = ((W - ((tick * (6 + g * 3) + g * 220) % (W + 140))) - 40);
+            var gy = 48 + g * 44;
+            pxCtx.beginPath();
+            pxCtx.moveTo(gx, gy);
+            pxCtx.lineTo(gx + 48, gy);
+            pxCtx.stroke();
+          }
+
           tick++;
         } catch (e) {}
       }
