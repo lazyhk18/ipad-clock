@@ -43,11 +43,20 @@
     .hr-cond { font-size: 10px; color: #fbbf24; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hr-temp { font-size: 12px; font-weight: 700; color: #ffffff; margin-top: 1px; }
     .hr-rain { font-size: 10px; color: #60a5fa; }
+
+    /* 天氣預報 + 日照同一行 */
+    .weather-bottom-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .forecast-col { float: left; width: 65%; padding-right: 8px; border-right: 1px solid rgba(255,255,255,0.08); }
+    .sun-col-wrap { float: right; width: 35%; padding-left: 8px; }
     .forecast-item { float: left; width: 20%; text-align: center; }
-    .fc-day { font-size: 10.5px; color: #9ca3af; }
-    .fc-cond { font-size: 9.5px; color: #60a5fa; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fc-temp { font-size: 12.5px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
-    .fc-min { font-size: 10px; color: #9ca3af; }
+    .fc-day { font-size: 10px; color: #9ca3af; }
+    .fc-cond { font-size: 9px; color: #60a5fa; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fc-temp { font-size: 11.5px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
+    .fc-min { font-size: 9px; color: #9ca3af; }
+    .sun-col { float: left; width: 33.33%; text-align: center; }
+    .sun-label { font-size: 9px; color: #9ca3af; }
+    .sun-val { font-size: 11.5px; font-weight: 700; color: #ffffff; margin-top: 1px; }
+
     .transit-col-left { float: left; width: 45%; padding-right: 10px; border-right: 1px solid rgba(255,255,255,0.08); }
     .transit-col-right { float: right; width: 53%; padding-left: 6px; }
     .t-sub { font-size: 11px; color: #93c5fd; font-weight: 600; margin-bottom: 2px; }
@@ -57,14 +66,14 @@
     .traffic-list { list-style: none; }
     .traffic-list li { font-size: 11px; color: #fcd34d; line-height: 1.38; padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bus-select { width: 100%; background-color: #1f2937; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; font-size: 11px; padding: 2px 5px; margin-bottom: 3px; }
-    .news-card { height: 152px; overflow: hidden; margin-bottom: 0; }
+    .news-card { height: 162px; overflow: hidden; margin-bottom: 0; }
     .news-header { margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; }
     .news-title { font-size: 13px; font-weight: 700; color: #fbbf24; float: left; line-height: 20px; }
     .news-tabs { float: right; }
     .news-tab { display: inline-block; font-size: 11px; padding: 2px 8px; margin-left: 4px; border-radius: 8px; background-color: rgba(255,255,255,0.08); color: #d1d5db; cursor: pointer; }
     .news-tab.active { background-color: #f59e0b; color: #0b0e14; font-weight: 700; }
     .news-list { list-style: none; }
-    .news-list li { font-size: 11.5px; line-height: 1.36; color: #e5e7eb; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .news-list li { font-size: 11.5px; line-height: 1.38; color: #e5e7eb; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .news-list li:last-child { border-bottom: none; }
     .news-time { font-size: 10.5px; color: #6b7280; margin-right: 5px; }
 
@@ -82,11 +91,9 @@
     .cal-table td span.day-num { display: inline-block; width: 23px; height: 23px; line-height: 23px; border-radius: 12px; }
     .cal-table td.today span.day-num { background-color: #f59e0b; color: #0b0e14; font-weight: 700; }
 
-    .fx-rate-main { font-size: 17px; font-weight: 700; color: #34d399; margin-bottom: 1px; }
+    .fx-rate-main { font-size: 16px; font-weight: 700; color: #34d399; margin-bottom: 1px; }
+    .btc-rate-main { font-size: 16px; font-weight: 700; color: #fbbf24; margin-bottom: 1px; }
     .fx-sub { font-size: 10px; color: #9ca3af; }
-    .sun-col { float: left; width: 33.33%; text-align: center; }
-    .sun-label { font-size: 9.5px; color: #9ca3af; }
-    .sun-val { font-size: 12.5px; font-weight: 700; color: #ffffff; margin-top: 1px; }
     .ars-row { font-size: 10.5px; color: #e5e7eb; line-height: 1.46; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ars-tag { display: inline-block; width: 35px; font-size: 9px; font-weight: 700; text-align: center; border-radius: 4px; margin-right: 5px; padding: 1px 0; }
     .ars-last { background-color: rgba(239,68,68,0.22); color: #fca5a5; }
@@ -163,9 +170,19 @@
         <div class="clearfix" id="w-hourly">
           <div class="hourly-item"><div class="hr-time">--:--</div><div class="hr-temp">--°</div></div>
         </div>
-      </div>
-      <div class="card clearfix" id="w-forecast">
-        <div class="forecast-item"><div class="fc-day">--</div><div class="fc-temp">--°</div></div>
+        <div class="weather-bottom-row clearfix">
+          <div class="forecast-col clearfix" id="w-forecast">
+            <div class="forecast-item"><div class="fc-day">--</div><div class="fc-temp">--°</div></div>
+          </div>
+          <div class="sun-col-wrap">
+            <div class="card-title" style="margin-bottom:2px;">日照 · 九龍城</div>
+            <div class="clearfix">
+              <div class="sun-col"><div class="sun-label">日出</div><div class="sun-val" id="w-sunrise">--:--</div></div>
+              <div class="sun-col"><div class="sun-label">日落</div><div class="sun-val" id="w-sunset">--:--</div></div>
+              <div class="sun-col"><div class="sun-label">晝長</div><div class="sun-val" id="w-daylight">--:--</div></div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="card clearfix">
         <div class="card-title">實時交通到站（每 30 秒更新）</div>
@@ -216,24 +233,21 @@
       </div>
       <div class="card">
         <div class="card-title">Arsenal 阿仙奴（全賽事）</div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-last">英超</span>水晶宮 1–1 阿仙奴<span class="ars-meta">12/28</span></div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-cup">歐聯</span>阿仙奴 2–4 皇馬<span class="ars-meta">12/10</span></div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-next">下場</span>富咸 vs 阿仙奴<span class="ars-meta">12/31 03:30</span></div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-cup">足總</span>布拉德福德 vs 阿仙奴<span class="ars-meta">01/09 03:45</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-last">英超</span>富咸 1–2 阿仙奴<span class="ars-meta">12/31 完</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-last">英超</span>水晶宮 1–1 阿仙奴<span class="ars-meta">12/28 完</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-next">下場</span>阿仙奴 vs 葉士域治<span class="ars-meta">01/02 23:00</span></div>
+        <div class="ars-row clearfix"><span class="ars-tag ars-cup">足總</span>巴拉福特 vs 阿仙奴<span class="ars-meta">01/09 03:45</span></div>
       </div>
       <div class="card clearfix">
-        <div style="float:left; width:56%;">
+        <div style="float:left; width:50%;">
           <div class="card-title">匯率 · JPY → HKD</div>
           <div class="fx-rate-main" id="fx-main">100 JPY = -- HKD</div>
           <div class="fx-sub" id="fx-sub">1,000 JPY ≈ -- HKD</div>
         </div>
-        <div style="float:right; width:44%; border-left:1px solid rgba(255,255,255,0.08); padding-left:8px;">
-          <div class="card-title">日照 · 九龍城</div>
-          <div class="clearfix">
-            <div class="sun-col"><div class="sun-label">日出</div><div class="sun-val" id="w-sunrise">--:--</div></div>
-            <div class="sun-col"><div class="sun-label">日落</div><div class="sun-val" id="w-sunset">--:--</div></div>
-            <div class="sun-col"><div class="sun-label">晝長</div><div class="sun-val" id="w-daylight">--:--</div></div>
-          </div>
+        <div style="float:right; width:50%; border-left:1px solid rgba(255,255,255,0.08); padding-left:10px;">
+          <div class="card-title">Bitcoin · BTC</div>
+          <div class="btc-rate-main" id="btc-main">$--,---</div>
+          <div class="fx-sub" id="btc-sub">HK$--,---,---</div>
         </div>
       </div>
       <div class="tip-text" style="font-size:9.5px; color:#6b7280; text-align:center;">23:00–07:00 自動調暗 · 防燒印位移已啟用</div>
@@ -256,6 +270,10 @@
       var currentCat = 'local', lastDateStr = '', selectedKmbOut = '', selectedKmbIn = '';
       var newsCache = {};
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function fmtNum(n) {
+        var s = String(Math.round(n));
+        return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
       function getTzTime(now, tz, fallbackOffsetHours) {
         try {
           if (window.Intl && Intl.DateTimeFormat) {
@@ -414,6 +432,15 @@
           if (hkdPerJpy) {
             document.getElementById('fx-main').innerHTML = '100 JPY = ' + (hkdPerJpy * 100).toFixed(2) + ' HKD';
             document.getElementById('fx-sub').innerHTML = '1,000 JPY ≈ ' + (hkdPerJpy * 1000).toFixed(1) + ' HKD';
+          }
+        });
+      }
+      function fetchBtc() {
+        getJson('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,hkd', function (data) {
+          var btc = data && data.bitcoin;
+          if (btc) {
+            if (btc.usd) document.getElementById('btc-main').innerHTML = '$' + fmtNum(btc.usd);
+            if (btc.hkd) document.getElementById('btc-sub').innerHTML = 'HK$' + fmtNum(btc.hkd);
           }
         });
       }
@@ -599,14 +626,14 @@
       }
 
       updateModeLabel();
-      updateClock(); fetchWeather(); fetchFx(); fetchMtr(); fetchTraffic();
+      updateClock(); fetchWeather(); fetchFx(); fetchBtc(); fetchMtr(); fetchTraffic();
       loadKmbDirection('outbound', 'kmb-out-select', 'kmb-out-data', '愛民');
       loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
       fetchNews(currentCat);
       setInterval(updateClock, 1000);
       setInterval(drawSpriteCat, 50);
       setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
-      setInterval(function () { fetchWeather(); fetchFx(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
+      setInterval(function () { fetchWeather(); fetchFx(); fetchBtc(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
       setInterval(pixelShift, 120000);
     })();
   </script>
