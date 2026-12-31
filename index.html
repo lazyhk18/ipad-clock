@@ -501,3 +501,302 @@
         var listEl = document.getElementById('traffic-list');
         getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(TRAFFIC_RSS), function (data) {
           if (data.status === 'ok' && data.items && data.items.length > 0) {
+            var html = '', count = Math.min(data.items.length, 3);
+            for (var i = 0; i < count; i++) html += '<li>• ' + data.items[i].title + '</li>';
+            listEl.innerHTML = html;
+          } else { listEl.innerHTML = '<li class="t-row">暫無特別交通消息</li>'; }
+        }, function () { listEl.innerHTML = '<li class="t-row">路況連線逾時</li>'; });
+      }
+      function loadKmbDirection(dir, selectId, dataId, defaultDest) {
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/route-stop/17/' + dir + '/1', function (data) {
+          var list = data.data || [], sel = document.getElementById(selectId);
+          sel.innerHTML = '';
+          for (var i = 0; i < list.length; i++) {
+            var opt = document.createElement('option'); opt.value = list[i].stop; opt.text = list[i].seq + '. ' + list[i].stop.substring(0, 6); sel.appendChild(opt);
+          }
+          if (list.length > 0) {
+            if (dir === 'outbound') selectedKmbOut = list[0].stop; else selectedKmbIn = list[0].stop;
+            fetchKmbEta(dir, list[0].stop, dataId, defaultDest);
+            for (var j = 0; j < list.length; j++) fetchStopNameFor(selectId, list[j].stop, j, list[j].seq);
+          }
+        });
+      }
+      function fetchStopNameFor(selectId, stopId, idx, seq) {
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/stop/' + stopId, function (data) {
+          var name = data.data && data.data.name_tc, sel = document.getElementById(selectId);
+          if (name && sel.options[idx]) sel.options[idx].text = seq + '. ' + name;
+        });
+      }
+      function fetchKmbEta(dir, stopId, dataId, defaultDest) {
+        if (!stopId) return;
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/eta/' + stopId + '/17/1', function (data) {
+          var etas = data.data || [], nowMs = new Date().getTime(), html = '', count = 0, targetDir = (dir === 'outbound') ? 'O' : 'I';
+          for (var i = 0; i < etas.length && count < 2; i++) {
+            if (!etas[i].eta || (etas[i].dir && etas[i].dir !== targetDir)) continue;
+            var diffMin = Math.round((new Date(etas[i].eta).getTime() - nowMs) / 60000);
+            if (diffMin < -1) continue;
+            html += '<div class="t-row clearfix">往' + (etas[i].dest_tc || defaultDest) + ' <span class="t-min">' + (diffMin <= 0 ? '即將抵達' : diffMin + ' 分鐘') + '</span></div>';
+            count++;
+          }
+          document.getElementById(dataId).innerHTML = html || '<div class="t-row">暫無班次資料</div>';
+        }, function () { document.getElementById(dataId).innerHTML = '<div class="t-row">未能讀取九巴</div>'; });
+      }
+      document.getElementById('kmb-out-select').onchange = function () { selectedKmbOut = this.value; fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); };
+      document.getElementById('kmb-in-select').onchange = function () { selectedKmbIn = this.value; fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); };
+      function renderNewsItems(cat, items) {
+        var listEl = document.getElementById('news-list');
+        if (!items || items.length === 0) {
+          if (newsCache[cat] && newsCache[cat].length > 0) items = newsCache[cat];
+          else { listEl.innerHTML = '<li class="t-row">暫無即時新聞（稍後自動重試）</li>'; return; }
+        } else {
+          newsCache[cat] = items;
+        }
+        var html = '', count = Math.min(items.length, 5);
+        for (var i = 0; i < count; i++) {
+          var item = items[i], timeStr = '';
+          if (item.pubDate) {
+            var d = new Date(item.pubDate);
+            if (!isNaN(d.getTime())) timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+            else if (item.pubDate.length >= 16) timeStr = item.pubDate.substring(11, 16);
+          }
+          html += '<li><span class="news-time">' + timeStr + '</span>' + cleanHeadline(item.title) + '</li>';
+        }
+        listEl.innerHTML = html;
+      }
+      function fetchNews(cat) {
+        var listEl = document.getElementById('news-list');
+        if (newsCache[cat] && newsCache[cat].length > 0) renderNewsItems(cat, newsCache[cat]);
+        else listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
+        var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.local;
+        getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl), function (data) {
+          if (data && data.status === 'ok' && data.items && data.items.length > 0) {
+            renderNewsItems(cat, data.items);
+          } else {
+            fetchNewsProxy2(cat, feedUrl);
+          }
+        }, function () { fetchNewsProxy2(cat, feedUrl); }, 5000);
+      }
+      function fetchNewsProxy2(cat, feedUrl) {
+        getJson('https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl), function (data) {
+          var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
+          if (items.length > 0) renderNewsItems(cat, items);
+          else fetchNewsProxy3(cat, feedUrl);
+        }, function () { fetchNewsProxy3(cat, feedUrl); }, 5500);
+      }
+      function fetchNewsProxy3(cat, feedUrl) {
+        getText('https://corsproxy.io/?' + encodeURIComponent(feedUrl), function (xmlText) {
+          var items = parseXmlItems(xmlText);
+          renderNewsItems(cat, items);
+        }, function () { renderNewsItems(cat, []); }, 6000);
+      }
+      var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].onclick = function () {
+          var cat = this.getAttribute('data-cat'); if (cat === currentCat) return; currentCat = cat;
+          for (var j = 0; j < tabs.length; j++) tabs[j].className = (tabs[j] === this) ? 'news-tab active' : 'news-tab';
+          fetchNews(currentCat);
+        };
+      }
+      function pixelShift() {
+        try {
+          var x = Math.floor(Math.random() * 9) - 4, y = Math.floor(Math.random() * 9) - 4, el = document.getElementById('app-wrapper');
+          el.style.webkitTransform = 'translate(' + x + 'px, ' + y + 'px)';
+          el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+        } catch (e) {}
+      }
+
+      // 聽歌 / 電台播放器
+      var audioEl = document.getElementById('radio-player');
+      var audioStatus = document.getElementById('audio-status');
+      var btnLofi = document.getElementById('btn-lofi');
+      var btnRadio = document.getElementById('btn-radio');
+      var btnStop = document.getElementById('btn-stop');
+      var AUDIO_STREAMS = {
+        lofi:  { name: 'Lo-fi 歌單', url: 'https://streams.ilovemusic.de/iloveradio17.mp3' },
+        radio: { name: '電台串流',   url: 'https://stream.rthk.hk/radio1/mp3/playlist.m3u8' }
+      };
+      function setAudioBtnState(activeKey) {
+        btnLofi.className = 'audio-btn' + (activeKey === 'lofi' ? ' active' : '');
+        btnRadio.className = 'audio-btn' + (activeKey === 'radio' ? ' active' : '');
+      }
+      function playStream(key) {
+        var s = AUDIO_STREAMS[key];
+        if (!s || !audioEl) return;
+        try {
+          audioEl.src = s.url;
+          audioStatus.innerHTML = '連線中：' + s.name;
+          setAudioBtnState(key);
+          var p = audioEl.play();
+          if (p && p.catch) {
+            p.catch(function () { audioStatus.innerHTML = '未能播放（CORS/來源）'; });
+          }
+        } catch (e) {
+          audioStatus.innerHTML = '播放失敗';
+        }
+      }
+      btnLofi.onclick = function () { playStream('lofi'); };
+      btnRadio.onclick = function () { playStream('radio'); };
+      btnStop.onclick = function () {
+        try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
+        setAudioBtnState('');
+        audioStatus.innerHTML = '已停止';
+      };
+      if (audioEl) {
+        audioEl.onplaying = function () {
+          var active = btnRadio.className.indexOf('active') !== -1 ? '電台串流' : 'Lo-fi 歌單';
+          audioStatus.innerHTML = '播放中：' + active;
+        };
+        audioEl.onerror = function () {
+          audioStatus.innerHTML = '串流未能載入';
+        };
+      }
+
+      // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 天空流動雲層飛行版）
+      var pxCanvas = document.getElementById('pixel-cat-canvas');
+      var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
+      var spriteImg = new Image();
+      var spriteReady = false;
+      spriteImg.onload = function () { spriteReady = true; };
+      spriteImg.src = './SIUBO.png';
+
+      var catX = 24, catDir = 1, modeIdx = 0, tick = 0;
+      var MODES = [
+        { label: '伸懶腰飛', frame: 0, speed: 0.45 },
+        { label: '御風滑翔', frame: 1, speed: 0    },
+        { label: '雲端巡邏', frame: 2, speed: 1.35 },
+        { label: '跳躍飛翔', frame: 3, speed: 1.75 },
+        { label: '浮雲小憩', frame: 4, speed: 0    }
+      ];
+      var clouds = [
+        { x: 40,  y: 28, w: 72,  h: 15, speed: 0.85, alpha: 0.34 },
+        { x: 210, y: 68, w: 96,  h: 18, speed: 1.35, alpha: 0.46 },
+        { x: 390, y: 40, w: 64,  h: 13, speed: 0.65, alpha: 0.28 },
+        { x: 510, y: 84, w: 108, h: 20, speed: 1.65, alpha: 0.55 }
+      ];
+      var stars = [
+        { x: 60,  y: 22, r: 1.5 },
+        { x: 155, y: 36, r: 1.2 },
+        { x: 270, y: 20, r: 1.6 },
+        { x: 365, y: 30, r: 1.1 },
+        { x: 470, y: 24, r: 1.4 }
+      ];
+
+      function updateModeLabel() {
+        var m = MODES[modeIdx % MODES.length];
+        document.getElementById('cat-mood').innerHTML = m.label;
+      }
+      document.getElementById('cat-box').onclick = function () {
+        modeIdx++;
+        updateModeLabel();
+      };
+
+      function drawCloud(c) {
+        pxCtx.fillStyle = 'rgba(255,255,255,' + c.alpha + ')';
+        pxCtx.beginPath();
+        pxCtx.roundRect ? pxCtx.roundRect(c.x, c.y, c.w, c.h, c.h / 2) : pxCtx.fillRect(c.x, c.y, c.w, c.h);
+        pxCtx.fill();
+
+        pxCtx.beginPath();
+        pxCtx.arc(c.x + c.w * 0.28, c.y + 2, c.h * 0.62, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.56, c.y - 3, c.h * 0.78, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.78, c.y + 3, c.h * 0.52, 0, Math.PI * 2);
+        pxCtx.fill();
+      }
+
+      function drawSpriteCat() {
+        try {
+          if (!pxCtx || !pxCanvas) return;
+          var W = pxCanvas.width, H = pxCanvas.height;
+          pxCtx.clearRect(0, 0, W, H);
+
+          var skyGrad = pxCtx.createLinearGradient(0, 0, 0, H);
+          skyGrad.addColorStop(0, '#16325b');
+          skyGrad.addColorStop(0.58, '#2f6690');
+          skyGrad.addColorStop(1, '#81c3d7');
+          pxCtx.fillStyle = skyGrad;
+          pxCtx.fillRect(0, 0, W, H);
+
+          for (var s = 0; s < stars.length; s++) {
+            var st = stars[s];
+            var twinkle = 0.25 + 0.55 * Math.abs(Math.sin(tick * 0.05 + s));
+            pxCtx.fillStyle = 'rgba(255,255,255,' + twinkle.toFixed(2) + ')';
+            pxCtx.beginPath();
+            pxCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            pxCtx.fill();
+          }
+
+          for (var i = 0; i < clouds.length; i++) {
+            var c = clouds[i];
+            c.x -= c.speed;
+            if (c.x + c.w + 24 < 0) c.x = W + 18;
+            drawCloud(c);
+          }
+
+          if (!spriteReady) {
+            pxCtx.fillStyle = 'rgba(255,255,255,0.85)';
+            pxCtx.font = '13px -apple-system, sans-serif';
+            pxCtx.fillText('載入中：./SIUBO.png', 18, 62);
+            tick++;
+            return;
+          }
+
+          var m = MODES[modeIdx % MODES.length];
+          var frames = 5;
+          var fw = spriteImg.width / frames;
+          var fh = spriteImg.height;
+          var frameIdx = m.frame;
+
+          var drawH = 66;
+          var drawW = (fw / fh) * drawH;
+          var maxX = W - drawW - 14;
+
+          if (m.speed > 0) {
+            catX += catDir * m.speed;
+            if (catX >= maxX) { catX = maxX; catDir = -1; }
+            if (catX <= 14) { catX = 14; catDir = 1; }
+          }
+
+          var baseY = 22;
+          var floatOffset = Math.sin(tick * 0.09) * 6;
+          var hopOffset = (m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 8) : 0;
+          var flyY = baseY + floatOffset + hopOffset;
+
+          pxCtx.save();
+          if (catDir === -1) {
+            pxCtx.translate(catX + drawW, flyY);
+            pxCtx.scale(-1, 1);
+            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, 0, 0, drawW, drawH);
+          } else {
+            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, catX, flyY, drawW, drawH);
+          }
+          pxCtx.restore();
+
+          pxCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+          pxCtx.lineWidth = 1.5;
+          for (var g = 0; g < 2; g++) {
+            var gx = ((W - ((tick * (6 + g * 3) + g * 220) % (W + 140))) - 40);
+            var gy = 42 + g * 40;
+            pxCtx.beginPath();
+            pxCtx.moveTo(gx, gy);
+            pxCtx.lineTo(gx + 48, gy);
+            pxCtx.stroke();
+          }
+
+          tick++;
+        } catch (e) {}
+      }
+
+      updateModeLabel();
+      updateClock(); fetchWeather(); fetchFx(); fetchBtc(); fetchMtr(); fetchTraffic();
+      loadKmbDirection('outbound', 'kmb-out-select', 'kmb-out-data', '愛民');
+      loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
+      fetchNews(currentCat);
+      setInterval(updateClock, 1000);
+      setInterval(drawSpriteCat, 50);
+      setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
+      setInterval(function () { fetchWeather(); fetchFx(); fetchBtc(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
+      setInterval(pixelShift, 120000);
+    })();
+  </script>
+</body>
+</html>
