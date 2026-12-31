@@ -276,6 +276,10 @@
         var s = String(Math.round(n));
         return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       }
+      function cleanHeadline(title) {
+        if (!title) return '';
+        return String(title).replace(/\s+-\s+[^-]+$/, '').replace(/^\s+|\s+$/g, '');
+      }
       function getTzTime(now, tz, fallbackOffsetHours) {
         try {
           if (window.Intl && Intl.DateTimeFormat) {
@@ -361,7 +365,7 @@
         if (isNaN(diffMin) || diffMin <= 0) return '--:--';
         return Math.floor(diffMin / 60) + 'h' + pad2(diffMin % 60) + 'm';
       }
-      function getJson(url, cb, errCb, timeoutMs) {
+      function getText(url, cb, errCb, timeoutMs) {
         try {
           var xhr = new XMLHttpRequest(), done = false;
           xhr.open('GET', url, true);
@@ -371,13 +375,17 @@
           xhr.onreadystatechange = function () {
             if (xhr.readyState === 4 && !done) {
               done = true; clearTimeout(timer);
-              if (xhr.status === 200) {
-                try { cb(JSON.parse(xhr.responseText)); } catch (e) { if (errCb) errCb(e); }
-              } else if (errCb) { errCb(new Error('HTTP ' + xhr.status)); }
+              if (xhr.status === 200) cb(xhr.responseText);
+              else if (errCb) errCb(new Error('HTTP ' + xhr.status));
             }
           };
           xhr.send();
         } catch (e) { if (errCb) errCb(e); }
+      }
+      function getJson(url, cb, errCb, timeoutMs) {
+        getText(url, function (txt) {
+          try { cb(JSON.parse(txt)); } catch (e) { if (errCb) errCb(e); }
+        }, errCb, timeoutMs);
       }
       function parseXmlItems(xmlText) {
         var items = [];
@@ -387,7 +395,7 @@
           for (var i = 0; i < nodes.length && i < 6; i++) {
             var titleNode = nodes[i].getElementsByTagName('title')[0];
             var dateNode = nodes[i].getElementsByTagName('pubDate')[0];
-            var title = titleNode && titleNode.textContent ? titleNode.textContent : '';
+            var title = titleNode && titleNode.textContent ? cleanHeadline(titleNode.textContent) : '';
             var pubDate = dateNode && dateNode.textContent ? dateNode.textContent : '';
             if (title) items.push({ title: title, pubDate: pubDate });
           }
@@ -518,7 +526,7 @@
             if (!isNaN(d.getTime())) timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
             else if (item.pubDate.length >= 16) timeStr = item.pubDate.substring(11, 16);
           }
-          html += '<li><span class="news-time">' + timeStr + '</span>' + item.title + '</li>';
+          html += '<li><span class="news-time">' + timeStr + '</span>' + cleanHeadline(item.title) + '</li>';
         }
         listEl.innerHTML = html;
       }
@@ -527,19 +535,30 @@
         if (newsCache[cat] && newsCache[cat].length > 0) renderNewsItems(cat, newsCache[cat]);
         else listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
         var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.local;
+
+        // 路線 1：rss2json
         getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl), function (data) {
           if (data && data.status === 'ok' && data.items && data.items.length > 0) {
             renderNewsItems(cat, data.items);
           } else {
-            fetchNewsFallback(cat, feedUrl);
+            fetchNewsProxy2(cat, feedUrl);
           }
-        }, function () { fetchNewsFallback(cat, feedUrl); }, 6500);
+        }, function () { fetchNewsProxy2(cat, feedUrl); }, 5000);
       }
-      function fetchNewsFallback(cat, feedUrl) {
+      function fetchNewsProxy2(cat, feedUrl) {
+        // 路線 2：allorigins
         getJson('https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl), function (data) {
           var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
+          if (items.length > 0) renderNewsItems(cat, items);
+          else fetchNewsProxy3(cat, feedUrl);
+        }, function () { fetchNewsProxy3(cat, feedUrl); }, 5500);
+      }
+      function fetchNewsProxy3(cat, feedUrl) {
+        // 路線 3：corsproxy.io
+        getText('https://corsproxy.io/?' + encodeURIComponent(feedUrl), function (xmlText) {
+          var items = parseXmlItems(xmlText);
           renderNewsItems(cat, items);
-        }, function () { renderNewsItems(cat, []); }, 7000);
+        }, function () { renderNewsItems(cat, []); }, 6000);
       }
       var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
       for (var t = 0; t < tabs.length; t++) {
