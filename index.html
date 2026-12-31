@@ -205,9 +205,10 @@
       </div>
       <div class="card news-card">
         <div class="news-header clearfix">
-          <div class="news-title">香港電台即時新聞</div>
+          <div class="news-title">即時新聞 · Google / HK01</div>
           <div class="news-tabs" id="news-tabs">
-            <span class="news-tab active" data-cat="local">本地</span>
+            <span class="news-tab active" data-cat="local">焦點</span>
+            <span class="news-tab" data-cat="hk01">香港01</span>
             <span class="news-tab" data-cat="finance">財經</span>
             <span class="news-tab" data-cat="world">國際</span>
           </div>
@@ -262,9 +263,10 @@
       var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
       var WEEK_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
       var NEWS_FEEDS = {
-        local: 'https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml',
-        finance: 'https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml',
-        world: 'https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml'
+        local: 'https://news.google.com/rss?hl=zh-HK&gl=HK&ceid=HK:zh-Hant',
+        hk01: 'https://news.google.com/rss/search?q=site:hk01.com&hl=zh-HK&gl=HK&ceid=HK:zh-Hant',
+        finance: 'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=zh-HK&gl=HK&ceid=HK:zh-Hant',
+        world: 'https://news.google.com/rss/headlines/section/topic/WORLD?hl=zh-HK&gl=HK&ceid=HK:zh-Hant'
       };
       var TRAFFIC_RSS = 'https://www.td.gov.hk/tc/special_news/spnews_rss.xml';
       var currentCat = 'local', lastDateStr = '', selectedKmbOut = '', selectedKmbIn = '';
