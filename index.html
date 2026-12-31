@@ -90,7 +90,7 @@
     .fc-temp { font-size: 11.5px; font-weight: 700; color: #f3f4f6; margin-top: 1px; }
     .fc-min { font-size: 9.5px; color: #9ca3af; }
 
-    /* 小寶巡邏中（日曆正下方 · PNG Sprite Sheet 版） */
+    /* 小寶巡邏中（日曆正下方 · SIUBO.png 5 格 Sprite Sheet 版） */
     .cat-card {
       position: relative;
       height: 128px;
@@ -524,19 +524,21 @@
         } catch (e) {}
       }
 
-      // 小寶巡邏中（PNG Sprite Sheet 版）
+      // 小寶巡邏中（SIUBO.png 5 格橫排 Sprite Sheet）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
       var spriteImg = new Image();
       var spriteReady = false;
       spriteImg.onload = function () { spriteReady = true; };
-      spriteImg.src = './xiaobao-sheet.png'; // 請上傳透明底 4 格橫排 sprite 至 repo 同層
+      spriteImg.src = './SIUBO.png';
 
       var catX = 24, catDir = 1, modeIdx = 0, tick = 0;
       var MODES = [
-        { label: '伸懶腰',   speed: 0.7, fpsDiv: 10 },
-        { label: '巡邏行路', speed: 1.4, fpsDiv: 7 },
-        { label: '慢步發呆', speed: 0.35, fpsDiv: 14 }
+        { label: '伸懶腰',   frame: 0, speed: 0.4,  fpsDiv: 12 },
+        { label: '坐定眨眼', frame: 1, speed: 0,    fpsDiv: 12 },
+        { label: '巡邏行路', frame: 2, speed: 1.35, fpsDiv: 8  },
+        { label: '跳躍巡邏', frame: 3, speed: 1.75, fpsDiv: 8  },
+        { label: '趴低休息', frame: 4, speed: 0,    fpsDiv: 14 }
       ];
       function updateModeLabel() {
         var m = MODES[modeIdx % MODES.length];
@@ -558,31 +560,35 @@
           if (!spriteReady) {
             pxCtx.fillStyle = 'rgba(252,231,243,0.6)';
             pxCtx.font = '13px -apple-system, sans-serif';
-            pxCtx.fillText('請上傳透明底像素貓 sprite：./xiaobao-sheet.png', 18, 64);
+            pxCtx.fillText('載入中：./SIUBO.png', 18, 64);
             return;
           }
 
           var m = MODES[modeIdx % MODES.length];
-          var frames = 4;
+          var frames = 5;
           var fw = spriteImg.width / frames;
           var fh = spriteImg.height;
-          var frameIdx = Math.floor(tick / m.fpsDiv) % frames;
+          var frameIdx = m.frame;
 
           var drawH = 96;
           var drawW = (fw / fh) * drawH;
           var maxX = pxCanvas.width - drawW - 14;
 
-          catX += catDir * m.speed;
-          if (catX >= maxX) { catX = maxX; catDir = -1; }
-          if (catX <= 14) { catX = 14; catDir = 1; }
+          if (m.speed > 0) {
+            catX += catDir * m.speed;
+            if (catX >= maxX) { catX = maxX; catDir = -1; }
+            if (catX <= 14) { catX = 14; catDir = 1; }
+          }
+
+          var hopY = (m.frame === 3) ? (10 - Math.abs(Math.sin(tick * 0.14)) * 12) : 10;
 
           pxCtx.save();
           if (catDir === -1) {
-            pxCtx.translate(catX + drawW, 10);
+            pxCtx.translate(catX + drawW, hopY);
             pxCtx.scale(-1, 1);
             pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, 0, 0, drawW, drawH);
           } else {
-            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, catX, 10, drawW, drawH);
+            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, catX, hopY, drawW, drawH);
           }
           pxCtx.restore();
           tick++;
