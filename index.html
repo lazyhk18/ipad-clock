@@ -78,53 +78,33 @@
     .news-time { font-size: 10.5px; color: #6b7280; margin-right: 5px; }
 
     /* 右欄月曆拉長 */
-    .cal-card { padding: 9px 12px; }
-    .cal-header { text-align: center; font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 5px; }
+    .cal-card { padding: 10px 12px; }
+    .cal-header { text-align: center; font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
     .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .cal-table th { font-size: 11px; color: #9ca3af; padding-bottom: 3px; }
+    .cal-table th { font-size: 11px; color: #9ca3af; padding-bottom: 4px; }
     .cal-table th.sun { color: #f87171; }
     .cal-table th.sat { color: #60a5fa; }
-    .cal-table td { text-align: center; height: 25px; font-size: 12px; color: #d1d5db; }
+    .cal-table td { text-align: center; height: 27px; font-size: 12px; color: #d1d5db; }
     .cal-table td.other-month { color: #374151; }
     .cal-table td.sun { color: #fca5a5; }
     .cal-table td.sat { color: #93c5fd; }
-    .cal-table td span.day-num { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 11px; }
+    .cal-table td span.day-num { display: inline-block; width: 23px; height: 23px; line-height: 23px; border-radius: 12px; }
     .cal-table td.today span.day-num { background-color: #f59e0b; color: #0b0e14; font-weight: 700; }
 
     .fx-rate-main { font-size: 16px; font-weight: 700; color: #34d399; margin-bottom: 1px; }
     .btc-rate-main { font-size: 16px; font-weight: 700; color: #fbbf24; margin-bottom: 1px; }
     .fx-sub { font-size: 10px; color: #9ca3af; }
-    .ars-row { font-size: 10.5px; color: #e5e7eb; line-height: 1.44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ars-row { font-size: 10.5px; color: #e5e7eb; line-height: 1.46; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ars-tag { display: inline-block; width: 35px; font-size: 9px; font-weight: 700; text-align: center; border-radius: 4px; margin-right: 5px; padding: 1px 0; }
     .ars-last { background-color: rgba(239,68,68,0.22); color: #fca5a5; }
     .ars-next { background-color: rgba(52,211,153,0.2); color: #6ee7b7; }
     .ars-cup { background-color: rgba(96,165,250,0.22); color: #93c5fd; }
     .ars-meta { float: right; font-size: 9.5px; color: #9ca3af; }
 
-    /* 匯率下方：聽歌 / 收音機控制列 */
-    .audio-bar { padding: 6px 10px; margin-bottom: 5px; }
-    .audio-info { float: left; width: 47%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 26px; }
-    .audio-label { font-size: 11px; font-weight: 700; color: #93c5fd; margin-right: 5px; }
-    .audio-status { font-size: 10.5px; color: #d1d5db; }
-    .audio-controls { float: right; width: 53%; text-align: right; }
-    .audio-btn {
-      display: inline-block;
-      background-color: rgba(255,255,255,0.1);
-      color: #f3f4f6;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 7px;
-      font-size: 10.5px;
-      padding: 4px 7px;
-      margin-left: 3px;
-      cursor: pointer;
-    }
-    .audio-btn.active { background-color: #f59e0b; color: #0b0e14; font-weight: 700; border-color: #f59e0b; }
-    .audio-link { text-decoration: none; }
-
     /* 小寶巡邏中（天空＋流動雲層飛行版） */
     .cat-card {
       position: relative;
-      height: 112px;
+      height: 126px;
       overflow: hidden;
       background: linear-gradient(180deg, #1b3b6f 0%, #3b6ea5 55%, #8ecae6 100%);
       border: 1px solid rgba(255,255,255,0.16);
@@ -149,13 +129,12 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
-    .cat-tip { position: absolute; z-index: 3; right: 10px; bottom: 3px; font-size: 9.5px; color: rgba(255,255,255,0.82); text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+    .cat-tip { position: relative; z-index: 3; position: absolute; right: 10px; bottom: 3px; font-size: 9.5px; color: rgba(255,255,255,0.82); text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
     #night-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); pointer-events: none; display: none; z-index: 999; }
   </style>
 </head>
 <body>
   <div id="night-overlay"></div>
-  <audio id="radio-player" preload="none"></audio>
   <div id="app-wrapper" class="clearfix">
     <div id="err-banner"></div>
     <div class="left-panel">
@@ -248,9 +227,9 @@
       <div class="card cat-card" id="cat-box" title="撳一下轉動作">
         <div class="cat-hud clearfix">
           <span>小寶巡邏中</span>
-          <span class="cat-mood" id="cat-mood">伸懶腰飛</span>
+          <span class="cat-mood" id="cat-mood">伸懶腰</span>
         </div>
-        <canvas id="pixel-cat-canvas" width="560" height="112"></canvas>
+        <canvas id="pixel-cat-canvas" width="560" height="126"></canvas>
         <div class="cat-tip">撳小寶轉動作</div>
       </div>
       <div class="card">
@@ -270,18 +249,6 @@
           <div class="card-title">Bitcoin · BTC</div>
           <div class="btc-rate-main" id="btc-main">$--,---</div>
           <div class="fx-sub" id="btc-sub">HK$--,---,---</div>
-        </div>
-      </div>
-      <div class="card audio-bar clearfix">
-        <div class="audio-info">
-          <span class="audio-label">電台/歌</span>
-          <span class="audio-status" id="audio-status">已停止</span>
-        </div>
-        <div class="audio-controls">
-          <button type="button" class="audio-btn" id="btn-lofi" data-stream="lofi">Lo-fi</button>
-          <button type="button" class="audio-btn" id="btn-radio" data-stream="radio">電台</button>
-          <button type="button" class="audio-btn" id="btn-stop">停</button>
-          <a class="audio-btn audio-link" href="music://" title="開啟 Apple Music">Music</a>
         </div>
       </div>
       <div class="tip-text" style="font-size:9.5px; color:#6b7280; text-align:center;">23:00–07:00 自動調暗 · 防燒印位移已啟用</div>
@@ -605,52 +572,6 @@
         } catch (e) {}
       }
 
-      // 聽歌 / 電台播放器
-      var audioEl = document.getElementById('radio-player');
-      var audioStatus = document.getElementById('audio-status');
-      var btnLofi = document.getElementById('btn-lofi');
-      var btnRadio = document.getElementById('btn-radio');
-      var btnStop = document.getElementById('btn-stop');
-      var AUDIO_STREAMS = {
-        lofi:  { name: 'Lo-fi 歌單', url: 'https://streams.ilovemusic.de/iloveradio17.mp3' },
-        radio: { name: '電台串流',   url: 'https://stream.rthk.hk/radio1/mp3/playlist.m3u8' }
-      };
-      function setAudioBtnState(activeKey) {
-        btnLofi.className = 'audio-btn' + (activeKey === 'lofi' ? ' active' : '');
-        btnRadio.className = 'audio-btn' + (activeKey === 'radio' ? ' active' : '');
-      }
-      function playStream(key) {
-        var s = AUDIO_STREAMS[key];
-        if (!s || !audioEl) return;
-        try {
-          audioEl.src = s.url;
-          audioStatus.innerHTML = '連線中：' + s.name;
-          setAudioBtnState(key);
-          var p = audioEl.play();
-          if (p && p.catch) {
-            p.catch(function () { audioStatus.innerHTML = '未能播放（CORS/來源）'; });
-          }
-        } catch (e) {
-          audioStatus.innerHTML = '播放失敗';
-        }
-      }
-      btnLofi.onclick = function () { playStream('lofi'); };
-      btnRadio.onclick = function () { playStream('radio'); };
-      btnStop.onclick = function () {
-        try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
-        setAudioBtnState('');
-        audioStatus.innerHTML = '已停止';
-      };
-      if (audioEl) {
-        audioEl.onplaying = function () {
-          var active = btnRadio.className.indexOf('active') !== -1 ? '電台串流' : 'Lo-fi 歌單';
-          audioStatus.innerHTML = '播放中：' + active;
-        };
-        audioEl.onerror = function () {
-          audioStatus.innerHTML = '串流未能載入';
-        };
-      }
-
       // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 天空流動雲層飛行版）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
@@ -668,17 +589,17 @@
         { label: '浮雲小憩', frame: 4, speed: 0    }
       ];
       var clouds = [
-        { x: 40,  y: 28, w: 72,  h: 15, speed: 0.85, alpha: 0.34 },
-        { x: 210, y: 68, w: 96,  h: 18, speed: 1.35, alpha: 0.46 },
-        { x: 390, y: 40, w: 64,  h: 13, speed: 0.65, alpha: 0.28 },
-        { x: 510, y: 84, w: 108, h: 20, speed: 1.65, alpha: 0.55 }
+        { x: 40,  y: 34, w: 72,  h: 16, speed: 0.85, alpha: 0.34 },
+        { x: 210, y: 78, w: 96,  h: 20, speed: 1.35, alpha: 0.46 },
+        { x: 390, y: 48, w: 64,  h: 14, speed: 0.65, alpha: 0.28 },
+        { x: 510, y: 96, w: 108, h: 22, speed: 1.65, alpha: 0.55 }
       ];
       var stars = [
-        { x: 60,  y: 22, r: 1.5 },
-        { x: 155, y: 36, r: 1.2 },
-        { x: 270, y: 20, r: 1.6 },
-        { x: 365, y: 30, r: 1.1 },
-        { x: 470, y: 24, r: 1.4 }
+        { x: 60,  y: 26, r: 1.5 },
+        { x: 155, y: 42, r: 1.2 },
+        { x: 270, y: 24, r: 1.6 },
+        { x: 365, y: 36, r: 1.1 },
+        { x: 470, y: 28, r: 1.4 }
       ];
 
       function updateModeLabel() {
@@ -709,6 +630,7 @@
           var W = pxCanvas.width, H = pxCanvas.height;
           pxCtx.clearRect(0, 0, W, H);
 
+          // 天空漸層
           var skyGrad = pxCtx.createLinearGradient(0, 0, 0, H);
           skyGrad.addColorStop(0, '#16325b');
           skyGrad.addColorStop(0.58, '#2f6690');
@@ -716,6 +638,7 @@
           pxCtx.fillStyle = skyGrad;
           pxCtx.fillRect(0, 0, W, H);
 
+          // 閃爍星點／高空微光
           for (var s = 0; s < stars.length; s++) {
             var st = stars[s];
             var twinkle = 0.25 + 0.55 * Math.abs(Math.sin(tick * 0.05 + s));
@@ -725,6 +648,7 @@
             pxCtx.fill();
           }
 
+          // 後層流動雲
           for (var i = 0; i < clouds.length; i++) {
             var c = clouds[i];
             c.x -= c.speed;
@@ -735,7 +659,7 @@
           if (!spriteReady) {
             pxCtx.fillStyle = 'rgba(255,255,255,0.85)';
             pxCtx.font = '13px -apple-system, sans-serif';
-            pxCtx.fillText('載入中：./SIUBO.png', 18, 62);
+            pxCtx.fillText('載入中：./SIUBO.png', 18, 68);
             tick++;
             return;
           }
@@ -746,7 +670,7 @@
           var fh = spriteImg.height;
           var frameIdx = m.frame;
 
-          var drawH = 66;
+          var drawH = 74;
           var drawW = (fw / fh) * drawH;
           var maxX = W - drawW - 14;
 
@@ -756,9 +680,9 @@
             if (catX <= 14) { catX = 14; catDir = 1; }
           }
 
-          var baseY = 22;
-          var floatOffset = Math.sin(tick * 0.09) * 6;
-          var hopOffset = (m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 8) : 0;
+          var baseY = 26;
+          var floatOffset = Math.sin(tick * 0.09) * 7;
+          var hopOffset = (m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 9) : 0;
           var flyY = baseY + floatOffset + hopOffset;
 
           pxCtx.save();
@@ -771,11 +695,12 @@
           }
           pxCtx.restore();
 
+          // 前層輕薄氣流線（加強飛緊嘅速度感）
           pxCtx.strokeStyle = 'rgba(255,255,255,0.22)';
           pxCtx.lineWidth = 1.5;
           for (var g = 0; g < 2; g++) {
             var gx = ((W - ((tick * (6 + g * 3) + g * 220) % (W + 140))) - 40);
-            var gy = 42 + g * 40;
+            var gy = 48 + g * 44;
             pxCtx.beginPath();
             pxCtx.moveTo(gx, gy);
             pxCtx.lineTo(gx + 48, gy);
