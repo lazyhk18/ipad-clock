@@ -69,7 +69,7 @@
     .news-header { margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; }
     .news-title { font-size: 13px; font-weight: 700; color: #fbbf24; float: left; line-height: 20px; }
     .news-tabs { float: right; }
-    .news-tab { display: inline-block; font-size: 11px; padding: 2px 9px; margin-left: 5px; border-radius: 8px; background-color: rgba(255,255,255,0.08); color: #d1d5db; cursor: pointer; }
+    .news-tab { display: inline-block; font-size: 10.5px; padding: 2px 8px; margin-left: 4px; border-radius: 8px; background-color: rgba(255,255,255,0.08); color: #d1d5db; cursor: pointer; }
     .news-tab.active { background-color: #f59e0b; color: #0b0e14; font-weight: 700; }
     .news-list { list-style: none; }
     .news-list li { font-size: 11.5px; line-height: 1.38; color: #e5e7eb; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -227,6 +227,7 @@
             <span class="news-tab active" data-cat="hk">香港</span>
             <span class="news-tab" data-cat="finance">財經</span>
             <span class="news-tab" data-cat="world">國際</span>
+            <span class="news-tab" data-cat="ent">娛樂</span>
           </div>
         </div>
         <ul class="news-list" id="news-list"><li class="t-row">讀取新聞中...</li></ul>
@@ -292,16 +293,20 @@
       var WEEK_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
       var NEWS_FEEDS = {
         hk: [
-          { src: '明報', url: 'https://news.mingpao.com/rss/ins/s00001.xml' },
-          { src: 'HKET', url: 'https://www.hket.com/rss/hongkong' }
+          { src: '明報要聞', url: 'https://news.mingpao.com/rss/pns/s00001.xml' },
+          { src: '明報港聞', url: 'https://news.mingpao.com/rss/pns/s00002.xml' },
+          { src: 'HKET香港', url: 'https://www.hket.com/rss/hongkong' }
         ],
         finance: [
-          { src: '明報', url: 'https://news.mingpao.com/rss/ins/s00002.xml' },
-          { src: 'HKET', url: 'https://www.hket.com/rss/finance' }
+          { src: '明報經濟', url: 'https://news.mingpao.com/rss/pns/s00004.xml' },
+          { src: 'HKET財經', url: 'https://www.hket.com/rss/finance' }
         ],
         world: [
-          { src: '明報', url: 'https://news.mingpao.com/rss/ins/s00005.xml' },
-          { src: 'HKET', url: 'https://www.hket.com/rss/china' }
+          { src: 'HKET國際', url: 'https://www.hket.com/rss/world' },
+          { src: 'HKET兩岸', url: 'https://www.hket.com/rss/china' }
+        ],
+        ent: [
+          { src: '明報娛樂', url: 'https://news.mingpao.com/rss/pns/s00016.xml' }
         ]
       };
       var TRAFFIC_RSS = 'https://www.td.gov.hk/tc/special_news/spnews_rss.xml';
@@ -315,6 +320,26 @@
       function cleanHeadline(title) {
         if (!title) return '';
         return String(title).replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
+      }
+      function loadCachedNews(cat) {
+        try {
+          if (window.localStorage) {
+            var raw = localStorage.getItem('ipad_info_news_v2_' + cat);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && parsed.length) return parsed;
+            }
+          }
+        } catch (e) {}
+        return newsCache[cat] || [];
+      }
+      function saveCachedNews(cat, items) {
+        newsCache[cat] = items;
+        try {
+          if (window.localStorage) {
+            localStorage.setItem('ipad_info_news_v2_' + cat, JSON.stringify(items.slice(0, 12)));
+          }
+        } catch (e) {}
       }
       function getTzTime(now, tz, fallbackOffsetHours) {
         try {
@@ -551,11 +576,17 @@
         var d = new Date(pubDate);
         return isNaN(d.getTime()) ? 0 : d.getTime();
       }
-      function renderNewsItems(cat, items) {
+      function renderNewsItems(cat, items, allowCacheFallback) {
         var listEl = document.getElementById('news-list');
         if (!items || items.length === 0) {
-          if (newsCache[cat] && newsCache[cat].length > 0) items = newsCache[cat];
-          else { listEl.innerHTML = '<li class="t-row">暫無即時新聞（稍後自動重試）</li>'; return; }
+          if (allowCacheFallback) {
+            var cached = loadCachedNews(cat);
+            if (cached.length > 0) items = cached;
+          }
+          if (!items || items.length === 0) {
+            if (cat === currentCat) listEl.innerHTML = '<li class="t-row">暫無即時新聞（稍後自動重試）</li>';
+            return;
+          }
         } else {
           items.sort(function (a, b) { return parsePubMs(b.pubDate) - parsePubMs(a.pubDate); });
           var dedup = [], seen = {};
@@ -564,7 +595,7 @@
             if (key && !seen[key]) { seen[key] = true; dedup.push(items[dIdx]); }
           }
           items = dedup;
-          newsCache[cat] = items;
+          saveCachedNews(cat, items);
         }
         if (cat !== currentCat) return;
         var html = '', count = Math.min(items.length, 5);
@@ -608,7 +639,8 @@
       }
       function fetchNews(cat) {
         var listEl = document.getElementById('news-list');
-        if (newsCache[cat] && newsCache[cat].length > 0) renderNewsItems(cat, newsCache[cat]);
+        var cached = loadCachedNews(cat);
+        if (cached.length > 0) renderNewsItems(cat, cached, false);
         else listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
         var feeds = NEWS_FEEDS[cat] || NEWS_FEEDS.hk;
         var combined = [], finished = 0;
@@ -617,8 +649,8 @@
             fetchSingleFeed(feedObj, function (items) {
               for (var k = 0; k < items.length; k++) combined.push(items[k]);
               finished++;
-              if (combined.length > 0) renderNewsItems(cat, combined);
-              else if (finished === feeds.length) renderNewsItems(cat, []);
+              if (combined.length > 0) renderNewsItems(cat, combined, false);
+              else if (finished === feeds.length) renderNewsItems(cat, [], true);
             });
           })(feeds[i]);
         }
@@ -647,10 +679,11 @@
       var btnRthk2 = document.getElementById('btn-rthk2');
       var btnStop = document.getElementById('btn-stop');
       var currentStreamKey = '';
+      var retriedStream = false;
       var AUDIO_STREAMS = {
         pop:   { name: '流行曲', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
-        rthk1: { name: 'RTHK 1', url: 'https://rthkradio1-live.akamaized.net/hls/live/2039811/radio1/master.m3u8' },
-        rthk2: { name: 'RTHK 2', url: 'https://rthkradio2-live.akamaized.net/hls/live/2040078/radio2/master.m3u8' }
+        rthk1: { name: 'RTHK 1', url: 'https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8' },
+        rthk2: { name: 'RTHK 2', url: 'https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8' }
       };
       function setAudioState(key) {
         currentStreamKey = key;
@@ -661,8 +694,11 @@
       function playStream(key) {
         var s = AUDIO_STREAMS[key];
         if (!s || !audioEl) return;
+        retriedStream = false;
         try {
           audioEl.pause();
+          audioEl.removeAttribute('src');
+          audioEl.load();
           audioEl.src = s.url;
           audioStatus.innerHTML = '連線中：' + s.name;
           setAudioState(key);
@@ -678,6 +714,7 @@
       btnRthk1.onclick = function () { playStream('rthk1'); };
       btnRthk2.onclick = function () { playStream('rthk2'); };
       btnStop.onclick = function () {
+        retriedStream = false;
         try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
         setAudioState('');
         audioStatus.innerHTML = '已停止';
@@ -688,7 +725,17 @@
           audioStatus.innerHTML = '播放中：' + label;
         };
         audioEl.onerror = function () {
-          var label = (currentStreamKey && AUDIO_STREAMS[currentStreamKey]) ? AUDIO_STREAMS[currentStreamKey].name : '串流';
+          var s = currentStreamKey && AUDIO_STREAMS[currentStreamKey];
+          var label = s ? s.name : '串流';
+          if (s && !retriedStream) {
+            retriedStream = true;
+            try {
+              audioEl.load();
+              var p = audioEl.play();
+              if (p && p.catch) p.catch(function () {});
+              return;
+            } catch (e) {}
+          }
           audioStatus.innerHTML = label + ' 未能載入';
         };
       }
