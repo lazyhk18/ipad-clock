@@ -259,7 +259,7 @@
           <div class="fx-sub" id="fx-sub">1,000 JPY ≈ -- HKD</div>
         </div>
         <div style="float:right; width:50%; border-left:1px solid rgba(255,255,255,0.08); padding-left:10px;">
-          <div class="card-title">Bitcoin · BTC</div>
+          <div class="card-title">Bitcoin · BTC (30s)</div>
           <div class="btc-rate-main" id="btc-main">$--,---</div>
           <div class="fx-sub" id="btc-sub">HK$--,---,---</div>
         </div>
@@ -303,12 +303,12 @@
       }
       function cleanHeadline(title) {
         if (!title) return '';
-        return String(title).replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
+        return String(title).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
       }
       function loadCachedNews(cat) {
         try {
           if (window.localStorage) {
-            var raw = localStorage.getItem('ipad_info_news_rthk_v1_' + cat);
+            var raw = localStorage.getItem('ipad_info_news_rthk_v2_' + cat);
             if (raw) {
               var parsed = JSON.parse(raw);
               if (parsed && parsed.length) return parsed;
@@ -321,7 +321,7 @@
         newsCache[cat] = items;
         try {
           if (window.localStorage) {
-            localStorage.setItem('ipad_info_news_rthk_v1_' + cat, JSON.stringify(items.slice(0, 12)));
+            localStorage.setItem('ipad_info_news_rthk_v2_' + cat, JSON.stringify(items.slice(0, 12)));
           }
         } catch (e) {}
       }
@@ -431,6 +431,33 @@
         getText(url, function (txt) {
           try { cb(JSON.parse(txt)); } catch (e) { if (errCb) errCb(e); }
         }, errCb, timeoutMs);
+      }
+      function getJsonp(url, cb, errCb, timeoutMs) {
+        var cbName = '__jp_' + (new Date().getTime()) + '_' + Math.floor(Math.random() * 100000);
+        var sep = url.indexOf('?') === -1 ? '?' : '&';
+        var script = document.createElement('script');
+        var done = false;
+        var timer = setTimeout(function () {
+          if (!done) { cleanup(); if (errCb) errCb(new Error('JSONP Timeout')); }
+        }, timeoutMs || 5500);
+        function cleanup() {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script && script.parentNode) script.parentNode.removeChild(script);
+        }
+        window[cbName] = function (data) {
+          if (done) return;
+          cleanup();
+          cb(data);
+        };
+        script.onerror = function () {
+          if (done) return;
+          cleanup();
+          if (errCb) errCb(new Error('JSONP Error'));
+        };
+        script.src = url + sep + 'callback=' + cbName;
+        document.body.appendChild(script);
       }
       function parseXmlItems(xmlText) {
         var items = [];
@@ -587,29 +614,24 @@
         listEl.innerHTML = html;
       }
       function fetchNewsFromProxies(cat, feedUrl) {
-        var proxies = [
-          { type: 'text', url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(feedUrl) },
+        var sources = [
+          { type: 'jsonp', url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl) },
+          { type: 'text',  url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(feedUrl) },
           { type: 'allorigins', url: 'https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl) },
-          { type: 'text', url: 'https://corsproxy.io/?' + encodeURIComponent(feedUrl) },
+          { type: 'text',  url: 'https://corsproxy.io/?' + encodeURIComponent(feedUrl) },
           { type: 'rss2json', url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl) }
         ];
         var idx = 0, settled = false;
-        function nextProxy() {
+        function nextSource() {
           if (settled) return;
-          if (idx >= proxies.length) {
+          if (idx >= sources.length) {
             settled = true;
             renderNewsItems(cat, [], true);
             return;
           }
-          var p = proxies[idx++];
-          if (p.type === 'allorigins') {
-            getJson(p.url, function (data) {
-              var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
-              if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
-              else nextProxy();
-            }, nextProxy, 4500);
-          } else if (p.type === 'rss2json') {
-            getJson(p.url, function (data) {
+          var s = sources[idx++];
+          if (s.type === 'jsonp') {
+            getJsonp(s.url, function (data) {
               if (data && data.status === 'ok' && data.items && data.items.length > 0 && !settled) {
                 var out = [];
                 for (var i = 0; i < data.items.length && i < 6; i++) {
@@ -617,17 +639,34 @@
                 }
                 settled = true;
                 renderNewsItems(cat, out, false);
-              } else nextProxy();
-            }, nextProxy, 4500);
+              } else nextSource();
+            }, nextSource, 5000);
+          } else if (s.type === 'allorigins') {
+            getJson(s.url, function (data) {
+              var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
+              if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
+              else nextSource();
+            }, nextSource, 4500);
+          } else if (s.type === 'rss2json') {
+            getJson(s.url, function (data) {
+              if (data && data.status === 'ok' && data.items && data.items.length > 0 && !settled) {
+                var out = [];
+                for (var i = 0; i < data.items.length && i < 6; i++) {
+                  out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate });
+                }
+                settled = true;
+                renderNewsItems(cat, out, false);
+              } else nextSource();
+            }, nextSource, 4500);
           } else {
-            getText(p.url, function (xmlText) {
+            getText(s.url, function (xmlText) {
               var items = parseXmlItems(xmlText);
               if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
-              else nextProxy();
-            }, nextProxy, 4500);
+              else nextSource();
+            }, nextSource, 4500);
           }
         }
-        nextProxy();
+        nextSource();
       }
       function fetchNews(cat) {
         var listEl = document.getElementById('news-list');
@@ -644,7 +683,7 @@
           }
         }, function () {
           fetchNewsFromProxies(cat, feedUrl);
-        }, 5000);
+        }, 4500);
       }
       var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
       for (var t = 0; t < tabs.length; t++) {
@@ -907,8 +946,9 @@
       fetchNews(currentCat);
       setInterval(updateClock, 1000);
       setInterval(drawSpriteCat, 50);
+      setInterval(fetchBtc, 30000);
       setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
-      setInterval(function () { fetchWeather(); fetchFx(); fetchBtc(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
+      setInterval(function () { fetchWeather(); fetchFx(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
       setInterval(pixelShift, 120000);
     })();
   </script>
