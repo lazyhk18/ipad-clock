@@ -75,7 +75,6 @@
     .news-list li { font-size: 11.5px; line-height: 1.38; color: #e5e7eb; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .news-list li:last-child { border-bottom: none; }
     .news-time { font-size: 10.5px; color: #6b7280; margin-right: 5px; }
-    .news-src { font-size: 9.5px; color: #93c5fd; margin-right: 4px; font-weight: 600; }
 
     .cal-card { padding: 10px 12px; }
     .cal-header { text-align: center; font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
@@ -219,11 +218,11 @@
       </div>
       <div class="card news-card">
         <div class="news-header clearfix">
-          <div class="news-title">即時新聞 · 明報 / 經濟日報</div>
+          <div class="news-title">即時新聞 · 明報</div>
           <div class="news-tabs" id="news-tabs">
-            <span class="news-tab active" data-cat="hk">香港</span>
-            <span class="news-tab" data-cat="finance">財經</span>
-            <span class="news-tab" data-cat="world">國際</span>
+            <span class="news-tab active" data-cat="top">要聞</span>
+            <span class="news-tab" data-cat="hk">港聞</span>
+            <span class="news-tab" data-cat="finance">經濟</span>
             <span class="news-tab" data-cat="ent">娛樂</span>
           </div>
         </div>
@@ -288,25 +287,13 @@
       var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
       var WEEK_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
       var NEWS_FEEDS = {
-        hk: [
-          { src: '明報要聞', url: 'https://news.mingpao.com/rss/pns/s00001.xml' },
-          { src: '明報港聞', url: 'https://news.mingpao.com/rss/pns/s00002.xml' },
-          { src: 'HKET香港', url: 'https://www.hket.com/rss/hongkong' }
-        ],
-        finance: [
-          { src: '明報經濟', url: 'https://news.mingpao.com/rss/pns/s00004.xml' },
-          { src: 'HKET財經', url: 'https://www.hket.com/rss/finance' }
-        ],
-        world: [
-          { src: 'HKET國際', url: 'https://www.hket.com/rss/world' },
-          { src: 'HKET兩岸', url: 'https://www.hket.com/rss/china' }
-        ],
-        ent: [
-          { src: '明報娛樂', url: 'https://news.mingpao.com/rss/pns/s00016.xml' }
-        ]
+        top:     'https://news.mingpao.com/rss/pns/s00001.xml',
+        hk:      'https://news.mingpao.com/rss/pns/s00002.xml',
+        finance: 'https://news.mingpao.com/rss/pns/s00004.xml',
+        ent:     'https://news.mingpao.com/rss/pns/s00016.xml'
       };
       var TRAFFIC_RSS = 'https://www.td.gov.hk/tc/special_news/spnews_rss.xml';
-      var currentCat = 'hk', lastDateStr = '', selectedKmbOut = '', selectedKmbIn = '';
+      var currentCat = 'top', lastDateStr = '', selectedKmbOut = '', selectedKmbIn = '';
       var newsCache = {};
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
       function fmtNum(n) {
@@ -320,7 +307,7 @@
       function loadCachedNews(cat) {
         try {
           if (window.localStorage) {
-            var raw = localStorage.getItem('ipad_info_news_v3_' + cat);
+            var raw = localStorage.getItem('ipad_info_news_mp_' + cat);
             if (raw) {
               var parsed = JSON.parse(raw);
               if (parsed && parsed.length) return parsed;
@@ -333,7 +320,7 @@
         newsCache[cat] = items;
         try {
           if (window.localStorage) {
-            localStorage.setItem('ipad_info_news_v3_' + cat, JSON.stringify(items.slice(0, 12)));
+            localStorage.setItem('ipad_info_news_mp_' + cat, JSON.stringify(items.slice(0, 12)));
           }
         } catch (e) {}
       }
@@ -444,7 +431,7 @@
           try { cb(JSON.parse(txt)); } catch (e) { if (errCb) errCb(e); }
         }, errCb, timeoutMs);
       }
-      function parseXmlItems(xmlText, srcLabel) {
+      function parseXmlItems(xmlText) {
         var items = [];
         try {
           var doc = new DOMParser().parseFromString(xmlText, 'text/xml');
@@ -454,7 +441,7 @@
             var dateNode = nodes[i].getElementsByTagName('pubDate')[0];
             var title = titleNode && titleNode.textContent ? cleanHeadline(titleNode.textContent) : '';
             var pubDate = dateNode && dateNode.textContent ? dateNode.textContent : '';
-            if (title) items.push({ title: title, pubDate: pubDate, src: srcLabel || '' });
+            if (title) items.push({ title: title, pubDate: pubDate });
           }
         } catch (e) {}
         return items;
@@ -567,11 +554,6 @@
       }
       document.getElementById('kmb-out-select').onchange = function () { selectedKmbOut = this.value; fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); };
       document.getElementById('kmb-in-select').onchange = function () { selectedKmbIn = this.value; fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); };
-      function parsePubMs(pubDate) {
-        if (!pubDate) return 0;
-        var d = new Date(pubDate);
-        return isNaN(d.getTime()) ? 0 : d.getTime();
-      }
       function renderNewsItems(cat, items, allowCacheFallback) {
         var listEl = document.getElementById('news-list');
         if (!items || items.length === 0) {
@@ -584,13 +566,6 @@
             return;
           }
         } else {
-          items.sort(function (a, b) { return parsePubMs(b.pubDate) - parsePubMs(a.pubDate); });
-          var dedup = [], seen = {};
-          for (var dIdx = 0; dIdx < items.length; dIdx++) {
-            var key = cleanHeadline(items[dIdx].title);
-            if (key && !seen[key]) { seen[key] = true; dedup.push(items[dIdx]); }
-          }
-          items = dedup;
           saveCachedNews(cat, items);
         }
         if (cat !== currentCat) return;
@@ -602,65 +577,48 @@
             if (!isNaN(d.getTime())) timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
             else if (item.pubDate.length >= 16) timeStr = item.pubDate.substring(11, 16);
           }
-          var srcHtml = item.src ? ('<span class="news-src">[' + item.src + ']</span>') : '';
-          html += '<li><span class="news-time">' + timeStr + '</span>' + srcHtml + cleanHeadline(item.title) + '</li>';
+          html += '<li><span class="news-time">' + timeStr + '</span>' + cleanHeadline(item.title) + '</li>';
         }
         listEl.innerHTML = html;
       }
-      function fetchSingleFeed(feed, doneCb) {
+      function fetchNews(cat) {
+        var listEl = document.getElementById('news-list');
+        var cached = loadCachedNews(cat);
+        if (cached.length > 0) renderNewsItems(cat, cached, false);
+        else listEl.innerHTML = '<li class="t-row">讀取明報新聞中...</li>';
+        var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.top;
         var settled = false;
         function finish(items) {
           if (settled) return;
           settled = true;
-          doneCb(items);
+          renderNewsItems(cat, items, true);
         }
-        // 1. allorigins XML
-        getJson('https://api.allorigins.win/get?url=' + encodeURIComponent(feed.url), function (data) {
-          var items = (data && data.contents) ? parseXmlItems(data.contents, feed.src) : [];
+        getJson('https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl), function (data) {
+          var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
           if (items.length > 0) finish(items);
           else tryCorsProxy();
         }, tryCorsProxy, 4500);
-        // 2. corsproxy XML
         function tryCorsProxy() {
           if (settled) return;
-          getText('https://corsproxy.io/?' + encodeURIComponent(feed.url), function (xmlText) {
-            var items = parseXmlItems(xmlText, feed.src);
+          getText('https://corsproxy.io/?' + encodeURIComponent(feedUrl), function (xmlText) {
+            var items = parseXmlItems(xmlText);
             if (items.length > 0) finish(items);
             else tryRss2Json();
           }, tryRss2Json, 4500);
         }
-        // 3. rss2json fallback
         function tryRss2Json() {
           if (settled) return;
-          getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url), function (data) {
+          getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl), function (data) {
             if (data && data.status === 'ok' && data.items && data.items.length > 0) {
               var out = [];
               for (var i = 0; i < data.items.length && i < 6; i++) {
-                out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate, src: feed.src });
+                out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate });
               }
               finish(out);
             } else {
               finish([]);
             }
           }, function () { finish([]); }, 4500);
-        }
-      }
-      function fetchNews(cat) {
-        var listEl = document.getElementById('news-list');
-        var cached = loadCachedNews(cat);
-        if (cached.length > 0) renderNewsItems(cat, cached, false);
-        else listEl.innerHTML = '<li class="t-row">讀取新聞中...</li>';
-        var feeds = NEWS_FEEDS[cat] || NEWS_FEEDS.hk;
-        var combined = [], finished = 0;
-        for (var i = 0; i < feeds.length; i++) {
-          (function (feedObj) {
-            fetchSingleFeed(feedObj, function (items) {
-              for (var k = 0; k < items.length; k++) combined.push(items[k]);
-              finished++;
-              if (combined.length > 0) renderNewsItems(cat, combined, false);
-              else if (finished === feeds.length) renderNewsItems(cat, [], true);
-            });
-          })(feeds[i]);
         }
       }
       var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
