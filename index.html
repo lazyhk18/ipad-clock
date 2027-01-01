@@ -144,6 +144,7 @@
     .cat-tip { position: absolute; z-index: 3; right: 10px; bottom: 3px; font-size: 9.5px; color: rgba(255,255,255,0.82); text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
     #night-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); pointer-events: none; display: none; z-index: 999; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 </head>
 <body>
   <div id="night-overlay"></div>
@@ -307,7 +308,7 @@
       function loadCachedNews(cat) {
         try {
           if (window.localStorage) {
-            var raw = localStorage.getItem('ipad_info_news_mp_' + cat);
+            var raw = localStorage.getItem('ipad_info_news_mp_v4_' + cat);
             if (raw) {
               var parsed = JSON.parse(raw);
               if (parsed && parsed.length) return parsed;
@@ -320,7 +321,7 @@
         newsCache[cat] = items;
         try {
           if (window.localStorage) {
-            localStorage.setItem('ipad_info_news_mp_' + cat, JSON.stringify(items.slice(0, 12)));
+            localStorage.setItem('ipad_info_news_mp_v4_' + cat, JSON.stringify(items.slice(0, 12)));
           }
         } catch (e) {}
       }
@@ -439,7 +440,11 @@
           for (var i = 0; i < nodes.length && i < 6; i++) {
             var titleNode = nodes[i].getElementsByTagName('title')[0];
             var dateNode = nodes[i].getElementsByTagName('pubDate')[0];
-            var title = titleNode && titleNode.textContent ? cleanHeadline(titleNode.textContent) : '';
+            var rawTitle = '';
+            if (titleNode) {
+              rawTitle = titleNode.textContent || (titleNode.firstChild && titleNode.firstChild.nodeValue) || '';
+            }
+            var title = cleanHeadline(rawTitle);
             var pubDate = dateNode && dateNode.textContent ? dateNode.textContent : '';
             if (title) items.push({ title: title, pubDate: pubDate });
           }
@@ -581,45 +586,65 @@
         }
         listEl.innerHTML = html;
       }
+      function fetchNewsFromProxies(cat, feedUrl) {
+        var proxies = [
+          { type: 'text', url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(feedUrl) },
+          { type: 'allorigins', url: 'https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl) },
+          { type: 'text', url: 'https://corsproxy.io/?' + encodeURIComponent(feedUrl) },
+          { type: 'rss2json', url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl) }
+        ];
+        var idx = 0, settled = false;
+        function nextProxy() {
+          if (settled) return;
+          if (idx >= proxies.length) {
+            settled = true;
+            renderNewsItems(cat, [], true);
+            return;
+          }
+          var p = proxies[idx++];
+          if (p.type === 'allorigins') {
+            getJson(p.url, function (data) {
+              var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
+              if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
+              else nextProxy();
+            }, nextProxy, 4500);
+          } else if (p.type === 'rss2json') {
+            getJson(p.url, function (data) {
+              if (data && data.status === 'ok' && data.items && data.items.length > 0 && !settled) {
+                var out = [];
+                for (var i = 0; i < data.items.length && i < 6; i++) {
+                  out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate });
+                }
+                settled = true;
+                renderNewsItems(cat, out, false);
+              } else nextProxy();
+            }, nextProxy, 4500);
+          } else {
+            getText(p.url, function (xmlText) {
+              var items = parseXmlItems(xmlText);
+              if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
+              else nextProxy();
+            }, nextProxy, 4500);
+          }
+        }
+        nextProxy();
+      }
       function fetchNews(cat) {
         var listEl = document.getElementById('news-list');
         var cached = loadCachedNews(cat);
         if (cached.length > 0) renderNewsItems(cat, cached, false);
         else listEl.innerHTML = '<li class="t-row">讀取明報新聞中...</li>';
         var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.top;
-        var settled = false;
-        function finish(items) {
-          if (settled) return;
-          settled = true;
-          renderNewsItems(cat, items, true);
-        }
-        getJson('https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl), function (data) {
-          var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
-          if (items.length > 0) finish(items);
-          else tryCorsProxy();
-        }, tryCorsProxy, 4500);
-        function tryCorsProxy() {
-          if (settled) return;
-          getText('https://corsproxy.io/?' + encodeURIComponent(feedUrl), function (xmlText) {
-            var items = parseXmlItems(xmlText);
-            if (items.length > 0) finish(items);
-            else tryRss2Json();
-          }, tryRss2Json, 4500);
-        }
-        function tryRss2Json() {
-          if (settled) return;
-          getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl), function (data) {
-            if (data && data.status === 'ok' && data.items && data.items.length > 0) {
-              var out = [];
-              for (var i = 0; i < data.items.length && i < 6; i++) {
-                out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate });
-              }
-              finish(out);
-            } else {
-              finish([]);
-            }
-          }, function () { finish([]); }, 4500);
-        }
+        getJson('./news.json?_=' + (new Date().getTime()), function (data) {
+          var items = data && data.categories && data.categories[cat];
+          if (items && items.length > 0) {
+            renderNewsItems(cat, items, false);
+          } else {
+            fetchNewsFromProxies(cat, feedUrl);
+          }
+        }, function () {
+          fetchNewsFromProxies(cat, feedUrl);
+        }, 5000);
       }
       var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
       for (var t = 0; t < tabs.length; t++) {
@@ -637,7 +662,7 @@
         } catch (e) {}
       }
 
-      // 流行曲 / RTHK 1 / RTHK 2 播放器
+      // 流行曲 / RTHK 1 / RTHK 2 播放器（iPad Safari 原生 HLS + Windows Chrome hls.js）
       var audioEl = document.getElementById('radio-player');
       var audioStatus = document.getElementById('audio-status');
       var btnPop = document.getElementById('btn-pop');
@@ -646,11 +671,21 @@
       var btnStop = document.getElementById('btn-stop');
       var currentStreamKey = '';
       var retriedStream = false;
+      var hlsInstance = null;
       var AUDIO_STREAMS = {
         pop:   { name: '流行曲', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
         rthk1: { name: 'RTHK 1', url: 'https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8' },
         rthk2: { name: 'RTHK 2', url: 'https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8' }
       };
+      function destroyHls() {
+        if (hlsInstance) {
+          try { hlsInstance.destroy(); } catch (e) {}
+          hlsInstance = null;
+        }
+      }
+      function isHlsUrl(url) {
+        return /\.m3u8(\?|$)/i.test(url || '');
+      }
       function setAudioState(key) {
         currentStreamKey = key;
         btnPop.className = 'audio-btn' + (key === 'pop' ? ' active' : '');
@@ -661,13 +696,32 @@
         var s = AUDIO_STREAMS[key];
         if (!s || !audioEl) return;
         retriedStream = false;
+        destroyHls();
         try {
           audioEl.pause();
           audioEl.removeAttribute('src');
           audioEl.load();
-          audioEl.src = s.url;
           audioStatus.innerHTML = '連線中：' + s.name;
           setAudioState(key);
+
+          var nativeHls = audioEl.canPlayType('application/vnd.apple.mpegurl') !== '';
+          if (isHlsUrl(s.url) && !nativeHls && window.Hls && Hls.isSupported()) {
+            hlsInstance = new Hls({ enableWorker: true });
+            hlsInstance.loadSource(s.url);
+            hlsInstance.attachMedia(audioEl);
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
+              var p = audioEl.play();
+              if (p && p.catch) p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
+            });
+            hlsInstance.on(Hls.Events.ERROR, function (ev, data) {
+              if (data && data.fatal) {
+                audioStatus.innerHTML = s.name + ' 未能載入';
+              }
+            });
+            return;
+          }
+
+          audioEl.src = s.url;
           var p = audioEl.play();
           if (p && p.catch) {
             p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
@@ -681,6 +735,7 @@
       btnRthk2.onclick = function () { playStream('rthk2'); };
       btnStop.onclick = function () {
         retriedStream = false;
+        destroyHls();
         try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
         setAudioState('');
         audioStatus.innerHTML = '已停止';
@@ -691,6 +746,7 @@
           audioStatus.innerHTML = '播放中：' + label;
         };
         audioEl.onerror = function () {
+          if (hlsInstance) return;
           var s = currentStreamKey && AUDIO_STREAMS[currentStreamKey];
           var label = s ? s.name : '串流';
           if (s && !retriedStream) {
