@@ -96,20 +96,19 @@
     .ars-label { color: #fbbf24; font-weight: 700; margin-right: 6px; }
     .ars-meta { float: right; font-size: 10px; color: #9ca3af; }
 
-    .audio-bar { padding: 6px 9px; margin-bottom: 6px; }
-    .audio-info { float: left; width: 36%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 26px; }
-    .audio-label { font-size: 10.5px; font-weight: 700; color: #93c5fd; margin-right: 4px; }
-    .audio-status { font-size: 10px; color: #d1d5db; }
-    .audio-controls { float: right; width: 64%; text-align: right; white-space: nowrap; }
+    .audio-bar { padding: 6px 8px; margin-bottom: 6px; }
+    .audio-info { float: left; width: 26%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 25px; }
+    .audio-status { font-size: 10px; color: #93c5fd; font-weight: 600; }
+    .audio-controls { float: right; width: 74%; text-align: right; white-space: nowrap; }
     .audio-btn {
       display: inline-block;
       background-color: rgba(255,255,255,0.1);
       color: #f3f4f6;
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 7px;
-      font-size: 10.5px;
-      padding: 4px 6px;
-      margin-left: 3px;
+      font-size: 10px;
+      padding: 4px 5px;
+      margin-left: 2px;
       cursor: pointer;
     }
     .audio-btn.active { background-color: #f59e0b; color: #0b0e14; font-weight: 700; border-color: #f59e0b; }
@@ -266,11 +265,11 @@
       </div>
       <div class="card audio-bar clearfix">
         <div class="audio-info">
-          <span class="audio-label">點播</span>
-          <span class="audio-status" id="audio-status">已停止</span>
+          <span class="audio-status" id="audio-status">點播：已停止</span>
         </div>
         <div class="audio-controls">
-          <button type="button" class="audio-btn" id="btn-pop">流行曲</button>
+          <button type="button" class="audio-btn" id="btn-pop">歐美流行</button>
+          <button type="button" class="audio-btn" id="btn-cpop">華語流行</button>
           <button type="button" class="audio-btn" id="btn-rthk1">RTHK 1</button>
           <button type="button" class="audio-btn" id="btn-rthk2">RTHK 2</button>
           <button type="button" class="audio-btn" id="btn-stop">停</button>
@@ -701,10 +700,11 @@
         } catch (e) {}
       }
 
-      // 流行曲 / RTHK 1 / RTHK 2 播放器（iPad Safari 原生 HLS + Windows Chrome hls.js）
+      // 歐美流行 / 華語流行 / RTHK 1 / RTHK 2 播放器（iPad Safari 原生 HLS + Windows Chrome hls.js）
       var audioEl = document.getElementById('radio-player');
       var audioStatus = document.getElementById('audio-status');
       var btnPop = document.getElementById('btn-pop');
+      var btnCpop = document.getElementById('btn-cpop');
       var btnRthk1 = document.getElementById('btn-rthk1');
       var btnRthk2 = document.getElementById('btn-rthk2');
       var btnStop = document.getElementById('btn-stop');
@@ -712,7 +712,8 @@
       var retriedStream = false;
       var hlsInstance = null;
       var AUDIO_STREAMS = {
-        pop:   { name: '流行曲', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
+        pop:   { name: '歐美流行', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
+        cpop:  { name: '華語流行', url: 'https://antares.dribbcast.com/proxy/cpop?mp=/s' },
         rthk1: { name: 'RTHK 1', url: 'https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8' },
         rthk2: { name: 'RTHK 2', url: 'https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8' }
       };
@@ -728,6 +729,7 @@
       function setAudioState(key) {
         currentStreamKey = key;
         btnPop.className = 'audio-btn' + (key === 'pop' ? ' active' : '');
+        btnCpop.className = 'audio-btn' + (key === 'cpop' ? ' active' : '');
         btnRthk1.className = 'audio-btn' + (key === 'rthk1' ? ' active' : '');
         btnRthk2.className = 'audio-btn' + (key === 'rthk2' ? ' active' : '');
       }
@@ -770,6 +772,7 @@
         }
       }
       btnPop.onclick = function () { playStream('pop'); };
+      btnCpop.onclick = function () { playStream('cpop'); };
       btnRthk1.onclick = function () { playStream('rthk1'); };
       btnRthk2.onclick = function () { playStream('rthk2'); };
       btnStop.onclick = function () {
@@ -777,12 +780,12 @@
         destroyHls();
         try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
         setAudioState('');
-        audioStatus.innerHTML = '已停止';
+        audioStatus.innerHTML = '點播：已停止';
       };
       if (audioEl) {
         audioEl.onplaying = function () {
           var label = (currentStreamKey && AUDIO_STREAMS[currentStreamKey]) ? AUDIO_STREAMS[currentStreamKey].name : '串流';
-          audioStatus.innerHTML = '播放中：' + label;
+          audioStatus.innerHTML = '播放：' + label;
         };
         audioEl.onerror = function () {
           if (hlsInstance) return;
@@ -801,7 +804,7 @@
         };
       }
 
-      // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 天空流動雲層飛行版）
+      // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 1.5 倍放大版）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
       var spriteImg = new Image();
@@ -896,7 +899,7 @@
           var fh = spriteImg.height;
           var frameIdx = m.frame;
 
-          var drawH = 111; // 原本 74 × 1.5
+          var drawH = 111;
           var drawW = (fw / fh) * drawH;
           var maxX = W - drawW - 14;
 
@@ -906,7 +909,7 @@
             if (catX <= 14) { catX = 14; catDir = 1; }
           }
 
-          var baseY = 8; // 置中微調，避免頂邊／切底
+          var baseY = 8;
           var floatOffset = Math.sin(tick * 0.09) * 4;
           var hopOffset = (m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 4) : 0;
           var flyY = baseY + floatOffset + hopOffset;
