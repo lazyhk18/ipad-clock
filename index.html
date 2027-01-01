@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="日曆時鐘">
-  <title>iPad Air 桌面資訊站</title>
+  <meta name="apple-mobile-web-app-title" content="iPad 資訊站">
+  <title>iPad 資訊站</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background-color: #0b0e14; color: #f3f4f6; font-family: -apple-system, "PingFang HK", "Helvetica Neue", Helvetica, Arial, sans-serif; }
@@ -100,10 +100,10 @@
     .ars-meta { float: right; font-size: 9.5px; color: #9ca3af; }
 
     .audio-bar { padding: 6px 10px; margin-bottom: 6px; }
-    .audio-info { float: left; width: 48%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 26px; }
+    .audio-info { float: left; width: 47%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 26px; }
     .audio-label { font-size: 11px; font-weight: 700; color: #93c5fd; margin-right: 5px; }
     .audio-status { font-size: 10.5px; color: #d1d5db; }
-    .audio-controls { float: right; width: 52%; text-align: right; }
+    .audio-controls { float: right; width: 53%; text-align: right; }
     .audio-btn {
       display: inline-block;
       background-color: rgba(255,255,255,0.1);
@@ -274,7 +274,7 @@
         </div>
         <div class="audio-controls">
           <button type="button" class="audio-btn" id="btn-pop">流行曲</button>
-          <button type="button" class="audio-btn" id="btn-903">叱咤903</button>
+          <button type="button" class="audio-btn" id="btn-rthk2">RTHK 2</button>
           <button type="button" class="audio-btn" id="btn-stop">停</button>
         </div>
       </div>
@@ -599,41 +599,43 @@
         } catch (e) {}
       }
 
+      // 流行曲 / RTHK 2 播放器
       var audioEl = document.getElementById('radio-player');
       var audioStatus = document.getElementById('audio-status');
       var btnPop = document.getElementById('btn-pop');
-      var btn903 = document.getElementById('btn-903');
+      var btnRthk2 = document.getElementById('btn-rthk2');
       var btnStop = document.getElementById('btn-stop');
       var currentStreamKey = '';
       var AUDIO_STREAMS = {
-        pop:  { name: '流行曲',   url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
-        r903: { name: '叱咤903', url: 'https://stream.zeno.fm/0r0xa792kwzuv' }
+        pop:    { name: '流行曲', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
+        rthk2:  { name: 'RTHK 2', url: 'https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8' }
       };
-      function setAudioBtnState(activeKey) {
-        currentStreamKey = activeKey;
-        btnPop.className = 'audio-btn' + (activeKey === 'pop' ? ' active' : '');
-        btn903.className = 'audio-btn' + (activeKey === 'r903' ? ' active' : '');
+      function setAudioState(key) {
+        currentStreamKey = key;
+        btnPop.className = 'audio-btn' + (key === 'pop' ? ' active' : '');
+        btnRthk2.className = 'audio-btn' + (key === 'rthk2' ? ' active' : '');
       }
       function playStream(key) {
         var s = AUDIO_STREAMS[key];
         if (!s || !audioEl) return;
         try {
+          audioEl.pause();
           audioEl.src = s.url;
           audioStatus.innerHTML = '連線中：' + s.name;
-          setAudioBtnState(key);
+          setAudioState(key);
           var p = audioEl.play();
           if (p && p.catch) {
-            p.catch(function () { audioStatus.innerHTML = s.name + ' 串流受限'; });
+            p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
           }
         } catch (e) {
           audioStatus.innerHTML = '播放失敗';
         }
       }
       btnPop.onclick = function () { playStream('pop'); };
-      btn903.onclick = function () { playStream('r903'); };
+      btnRthk2.onclick = function () { playStream('rthk2'); };
       btnStop.onclick = function () {
         try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
-        setAudioBtnState('');
+        setAudioState('');
         audioStatus.innerHTML = '已停止';
       };
       if (audioEl) {
@@ -647,6 +649,7 @@
         };
       }
 
+      // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 天空流動雲層飛行版）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
       var spriteImg = new Image();
