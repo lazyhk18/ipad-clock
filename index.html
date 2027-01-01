@@ -337,4 +337,580 @@
             if (hh !== '' && mm !== '') return pad2(parseInt(hh, 10) % 24) + ':' + mm;
           }
         } catch (e) {}
-        var shifted = new
+        var shifted = new Date(now.getTime() + fallbackOffsetHours * 3600000);
+        return pad2(shifted.getUTCHours()) + ':' + pad2(shifted.getUTCMinutes());
+      }
+      function updateClock() {
+        try {
+          var now = new Date(), h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+          document.getElementById('time-main').innerHTML = pad2(h) + ':' + pad2(m);
+          document.getElementById('time-sec').innerHTML = pad2(s);
+          document.getElementById('wc-hkg').innerHTML = getTzTime(now, 'Asia/Hong_Kong', 8);
+          document.getElementById('wc-yyz').innerHTML = getTzTime(now, 'America/Toronto', -5);
+          document.getElementById('wc-lhr').innerHTML = getTzTime(now, 'Europe/London', 0);
+          var greet = (h >= 5 && h < 12) ? '早安' : (h >= 12 && h < 18) ? '午安' : (h >= 18 && h < 23) ? '晚安' : '夜深了';
+          document.getElementById('greeting').innerHTML = greet;
+          document.getElementById('night-overlay').style.display = (h >= 23 || h < 7) ? 'block' : 'none';
+          var dateKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+          if (dateKey !== lastDateStr) { lastDateStr = dateKey; updateDate(now); renderCalendar(now); }
+        } catch (e) {}
+      }
+      function updateDate(now) {
+        try {
+          document.getElementById('date-line').innerHTML = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · ' + WEEKDAYS[now.getDay()];
+          if (window.Intl && Intl.DateTimeFormat) {
+            var lunar = new Intl.DateTimeFormat('zh-Hant-HK-u-ca-chinese', { month: 'long', day: 'numeric' }).format(now);
+            document.getElementById('lunar-line').innerHTML = '農曆 ' + lunar;
+          }
+        } catch (e) { document.getElementById('lunar-line').innerHTML = ''; }
+      }
+      function renderCalendar(now) {
+        try {
+          var year = now.getFullYear(), month = now.getMonth(), todayDate = now.getDate();
+          document.getElementById('cal-header').innerHTML = year + ' 年 ' + (month + 1) + ' 月';
+          var firstDay = new Date(year, month, 1).getDay(), daysInMonth = new Date(year, month + 1, 0).getDate(), daysInPrev = new Date(year, month, 0).getDate();
+          var html = '', dayCount = 1, nextMonthDay = 1;
+          for (var row = 0; row < 6; row++) {
+            html += '<tr>';
+            for (var col = 0; col < 7; col++) {
+              var cellIndex = row * 7 + col, cls = '', label = '';
+              if (col === 0) cls += ' sun';
+              if (col === 6) cls += ' sat';
+              if (cellIndex < firstDay) { cls += ' other-month'; label = daysInPrev - firstDay + cellIndex + 1; }
+              else if (dayCount > daysInMonth) { cls += ' other-month'; label = nextMonthDay++; }
+              else { label = dayCount; if (dayCount === todayDate) cls += ' today'; dayCount++; }
+              html += '<td class="' + cls + '"><span class="day-num">' + label + '</span></td>';
+            }
+            html += '</tr>';
+            if (dayCount > daysInMonth && row >= 4) break;
+          }
+          document.getElementById('cal-body').innerHTML = html;
+        } catch (e) {}
+      }
+      function getWeatherText(code) {
+        if (code === 0) return '晴朗';
+        if (code === 1 || code === 2) return '大致天晴';
+        if (code === 3) return '多雲';
+        if (code >= 45 && code <= 48) return '有霧';
+        if (code >= 51 && code <= 57) return '毛毛雨';
+        if (code >= 61 && code <= 67) return '有雨';
+        if (code >= 80 && code <= 82) return '驟雨';
+        if (code >= 95) return '雷暴';
+        return '陰天';
+      }
+      function formatIsoTime(isoStr) { return (!isoStr || isoStr.indexOf('T') === -1) ? '--:--' : isoStr.split('T')[1].substring(0, 5); }
+      function parseLocalIsoToMs(isoStr) {
+        if (!isoStr) return NaN;
+        var parts = isoStr.split('T'); if (parts.length !== 2) return NaN;
+        var d = parts[0].split('-'), t = parts[1].split(':');
+        return new Date(parseInt(d[0], 10), parseInt(d[1], 10) - 1, parseInt(d[2], 10), parseInt(t[0], 10), parseInt(t[1], 10) || 0, 0).getTime();
+      }
+      function calcDaylight(srIso, ssIso) {
+        var diffMin = Math.round((parseLocalIsoToMs(ssIso) - parseLocalIsoToMs(srIso)) / 60000);
+        if (isNaN(diffMin) || diffMin <= 0) return '--:--';
+        return Math.floor(diffMin / 60) + 'h' + pad2(diffMin % 60) + 'm';
+      }
+      function getText(url, cb, errCb, timeoutMs) {
+        try {
+          var xhr = new XMLHttpRequest(), done = false;
+          xhr.open('GET', url, true);
+          var timer = setTimeout(function () {
+            if (!done) { done = true; try { xhr.abort(); } catch (e) {} if (errCb) errCb(new Error('Timeout')); }
+          }, timeoutMs || 9000);
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && !done) {
+              done = true; clearTimeout(timer);
+              if (xhr.status === 200) cb(xhr.responseText);
+              else if (errCb) errCb(new Error('HTTP ' + xhr.status));
+            }
+          };
+          xhr.send();
+        } catch (e) { if (errCb) errCb(e); }
+      }
+      function getJson(url, cb, errCb, timeoutMs) {
+        getText(url, function (txt) {
+          try { cb(JSON.parse(txt)); } catch (e) { if (errCb) errCb(e); }
+        }, errCb, timeoutMs);
+      }
+      function parseXmlItems(xmlText) {
+        var items = [];
+        try {
+          var doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+          var nodes = doc.getElementsByTagName('item');
+          for (var i = 0; i < nodes.length && i < 6; i++) {
+            var titleNode = nodes[i].getElementsByTagName('title')[0];
+            var dateNode = nodes[i].getElementsByTagName('pubDate')[0];
+            var rawTitle = '';
+            if (titleNode) {
+              rawTitle = titleNode.textContent || (titleNode.firstChild && titleNode.firstChild.nodeValue) || '';
+            }
+            var title = cleanHeadline(rawTitle);
+            var pubDate = dateNode && dateNode.textContent ? dateNode.textContent : '';
+            if (title) items.push({ title: title, pubDate: pubDate });
+          }
+        } catch (e) {}
+        return items;
+      }
+      function fetchWeather() {
+        var url = 'https://api.open-meteo.com/v1/forecast?latitude=22.3282&longitude=114.1915&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=Asia%2FHong_Kong&forecast_days=5';
+        getJson(url, function (data) {
+          var c = data.current, d = data.daily, hData = data.hourly;
+          document.getElementById('w-temp').innerHTML = Math.round(c.temperature_2m) + '°';
+          document.getElementById('w-status').innerHTML = getWeatherText(c.weather_code);
+          document.getElementById('w-feel').innerHTML = Math.round(c.apparent_temperature) + '°';
+          document.getElementById('w-hum').innerHTML = c.relative_humidity_2m + '%';
+          document.getElementById('w-rain').innerHTML = (d.precipitation_probability_max[0] || 0) + '%';
+          document.getElementById('w-uv').innerHTML = d.uv_index_max[0] !== undefined ? Number(d.uv_index_max[0]).toFixed(1) : '--';
+          document.getElementById('w-minmax').innerHTML = Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°';
+          document.getElementById('w-sunrise').innerHTML = formatIsoTime(d.sunrise[0]);
+          document.getElementById('w-sunset').innerHTML = formatIsoTime(d.sunset[0]);
+          document.getElementById('w-daylight').innerHTML = calcDaylight(d.sunrise[0], d.sunset[0]);
+          var nowPrefix = c.time ? c.time.substring(0, 13) : '', startIdx = 0;
+          if (hData && hData.time && nowPrefix) {
+            for (var k = 0; k < hData.time.length; k++) { if (hData.time[k].substring(0, 13) >= nowPrefix) { startIdx = k; break; } }
+            var hrHtml = '', shown = 0;
+            for (var idx = startIdx; idx < hData.time.length && shown < 6; idx += 3) {
+              hrHtml += '<div class="hourly-item"><div class="hr-time">' + formatIsoTime(hData.time[idx]) + '</div><div class="hr-cond">' + getWeatherText(hData.weather_code[idx]) + '</div><div class="hr-temp">' + Math.round(hData.temperature_2m[idx]) + '°</div><div class="hr-rain">' + (hData.precipitation_probability[idx] || 0) + '%</div></div>';
+              shown++;
+            }
+            document.getElementById('w-hourly').innerHTML = hrHtml;
+          }
+          var fcHtml = '';
+          for (var i = 0; i < 5; i++) {
+            var dp = d.time[i].split('-'), dt = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10));
+            fcHtml += '<div class="forecast-item"><div class="fc-day">' + ((i === 0) ? '今日' : '週' + WEEK_SHORT[dt.getDay()]) + '</div><div class="fc-cond">' + getWeatherText(d.weather_code[i]) + '</div><div class="fc-temp">' + Math.round(d.temperature_2m_max[i]) + '°</div><div class="fc-min">' + Math.round(d.temperature_2m_min[i]) + '°</div></div>';
+          }
+          document.getElementById('w-forecast').innerHTML = fcHtml;
+          var now = new Date();
+          document.getElementById('last-sync').innerHTML = '最後更新 ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        }, function () { document.getElementById('w-status').innerHTML = '天氣讀取失敗'; });
+      }
+      function fetchFx() {
+        getJson('https://open.er-api.com/v6/latest/JPY', function (data) {
+          var hkdPerJpy = data.rates && data.rates.HKD;
+          if (hkdPerJpy) {
+            document.getElementById('fx-main').innerHTML = '100 JPY = ' + (hkdPerJpy * 100).toFixed(2) + ' HKD';
+            document.getElementById('fx-sub').innerHTML = '1,000 JPY ≈ ' + (hkdPerJpy * 1000).toFixed(1) + ' HKD';
+          }
+        });
+      }
+      function fetchBtc() {
+        getJson('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,hkd', function (data) {
+          var btc = data && data.bitcoin;
+          if (btc) {
+            if (btc.usd) document.getElementById('btc-main').innerHTML = '$' + fmtNum(btc.usd);
+            if (btc.hkd) document.getElementById('btc-sub').innerHTML = 'HK$' + fmtNum(btc.hkd);
+          }
+        });
+      }
+      function fetchMtr() {
+        getJson('https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=TML&sta=TKW', function (data) {
+          var node = data.data && data.data['TML-TKW'];
+          if (!node) { document.getElementById('mtr-data').innerHTML = '<div class="t-row">暫無班次資料</div>'; return; }
+          var up = node.UP || [], down = node.DOWN || [];
+          document.getElementById('mtr-data').innerHTML =
+            '<div class="t-row clearfix">往烏溪沙 <span class="t-min">' + (up.length ? (up[0].ttnt <= 0 ? '即將抵達' : up[0].ttnt + ' 分鐘') + (up.length > 1 ? ' / ' + up[1].ttnt + '分' : '') : '--') + '</span></div>' +
+            '<div class="t-row clearfix">往屯門 <span class="t-min">' + (down.length ? (down[0].ttnt <= 0 ? '即將抵達' : down[0].ttnt + ' 分鐘') + (down.length > 1 ? ' / ' + down[1].ttnt + '分' : '') : '--') + '</span></div>';
+        }, function () { document.getElementById('mtr-data').innerHTML = '<div class="t-row">未能讀取港鐵</div>'; });
+      }
+      function fetchTraffic() {
+        var listEl = document.getElementById('traffic-list');
+        getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(TRAFFIC_RSS), function (data) {
+          if (data.status === 'ok' && data.items && data.items.length > 0) {
+            var html = '', count = Math.min(data.items.length, 3);
+            for (var i = 0; i < count; i++) html += '<li>• ' + data.items[i].title + '</li>';
+            listEl.innerHTML = html;
+          } else { listEl.innerHTML = '<li class="t-row">暫無特別交通消息</li>'; }
+        }, function () { listEl.innerHTML = '<li class="t-row">路況連線逾時</li>'; });
+      }
+      function loadKmbDirection(dir, selectId, dataId, defaultDest) {
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/route-stop/17/' + dir + '/1', function (data) {
+          var list = data.data || [], sel = document.getElementById(selectId);
+          sel.innerHTML = '';
+          for (var i = 0; i < list.length; i++) {
+            var opt = document.createElement('option'); opt.value = list[i].stop; opt.text = list[i].seq + '. ' + list[i].stop.substring(0, 6); sel.appendChild(opt);
+          }
+          if (list.length > 0) {
+            if (dir === 'outbound') selectedKmbOut = list[0].stop; else selectedKmbIn = list[0].stop;
+            fetchKmbEta(dir, list[0].stop, dataId, defaultDest);
+            for (var j = 0; j < list.length; j++) fetchStopNameFor(selectId, list[j].stop, j, list[j].seq);
+          }
+        });
+      }
+      function fetchStopNameFor(selectId, stopId, idx, seq) {
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/stop/' + stopId, function (data) {
+          var name = data.data && data.data.name_tc, sel = document.getElementById(selectId);
+          if (name && sel.options[idx]) sel.options[idx].text = seq + '. ' + name;
+        });
+      }
+      function fetchKmbEta(dir, stopId, dataId, defaultDest) {
+        if (!stopId) return;
+        getJson('https://data.etabus.gov.hk/v1/transport/kmb/eta/' + stopId + '/17/1', function (data) {
+          var etas = data.data || [], nowMs = new Date().getTime(), html = '', count = 0, targetDir = (dir === 'outbound') ? 'O' : 'I';
+          for (var i = 0; i < etas.length && count < 2; i++) {
+            if (!etas[i].eta || (etas[i].dir && etas[i].dir !== targetDir)) continue;
+            var diffMin = Math.round((new Date(etas[i].eta).getTime() - nowMs) / 60000);
+            if (diffMin < -1) continue;
+            html += '<div class="t-row clearfix">往' + (etas[i].dest_tc || defaultDest) + ' <span class="t-min">' + (diffMin <= 0 ? '即將抵達' : diffMin + ' 分鐘') + '</span></div>';
+            count++;
+          }
+          document.getElementById(dataId).innerHTML = html || '<div class="t-row">暫無班次資料</div>';
+        }, function () { document.getElementById(dataId).innerHTML = '<div class="t-row">未能讀取九巴</div>'; });
+      }
+      document.getElementById('kmb-out-select').onchange = function () { selectedKmbOut = this.value; fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); };
+      document.getElementById('kmb-in-select').onchange = function () { selectedKmbIn = this.value; fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); };
+      function renderNewsItems(cat, items, allowCacheFallback) {
+        var listEl = document.getElementById('news-list');
+        if (!items || items.length === 0) {
+          if (allowCacheFallback) {
+            var cached = loadCachedNews(cat);
+            if (cached.length > 0) items = cached;
+          }
+          if (!items || items.length === 0) {
+            if (cat === currentCat) listEl.innerHTML = '<li class="t-row">暫無即時新聞（稍後自動重試）</li>';
+            return;
+          }
+        } else {
+          saveCachedNews(cat, items);
+        }
+        if (cat !== currentCat) return;
+        var html = '', count = Math.min(items.length, 5);
+        for (var i = 0; i < count; i++) {
+          var item = items[i], timeStr = '';
+          if (item.pubDate) {
+            var d = new Date(item.pubDate);
+            if (!isNaN(d.getTime())) timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+            else if (item.pubDate.length >= 16) timeStr = item.pubDate.substring(11, 16);
+          }
+          html += '<li><span class="news-time">' + timeStr + '</span>' + cleanHeadline(item.title) + '</li>';
+        }
+        listEl.innerHTML = html;
+      }
+      function fetchNewsFromProxies(cat, feedUrl) {
+        var proxies = [
+          { type: 'text', url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(feedUrl) },
+          { type: 'allorigins', url: 'https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl) },
+          { type: 'text', url: 'https://corsproxy.io/?' + encodeURIComponent(feedUrl) },
+          { type: 'rss2json', url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl) }
+        ];
+        var idx = 0, settled = false;
+        function nextProxy() {
+          if (settled) return;
+          if (idx >= proxies.length) {
+            settled = true;
+            renderNewsItems(cat, [], true);
+            return;
+          }
+          var p = proxies[idx++];
+          if (p.type === 'allorigins') {
+            getJson(p.url, function (data) {
+              var items = (data && data.contents) ? parseXmlItems(data.contents) : [];
+              if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
+              else nextProxy();
+            }, nextProxy, 4500);
+          } else if (p.type === 'rss2json') {
+            getJson(p.url, function (data) {
+              if (data && data.status === 'ok' && data.items && data.items.length > 0 && !settled) {
+                var out = [];
+                for (var i = 0; i < data.items.length && i < 6; i++) {
+                  out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate });
+                }
+                settled = true;
+                renderNewsItems(cat, out, false);
+              } else nextProxy();
+            }, nextProxy, 4500);
+          } else {
+            getText(p.url, function (xmlText) {
+              var items = parseXmlItems(xmlText);
+              if (items.length > 0 && !settled) { settled = true; renderNewsItems(cat, items, false); }
+              else nextProxy();
+            }, nextProxy, 4500);
+          }
+        }
+        nextProxy();
+      }
+      function fetchNews(cat) {
+        var listEl = document.getElementById('news-list');
+        var cached = loadCachedNews(cat);
+        if (cached.length > 0) renderNewsItems(cat, cached, false);
+        else listEl.innerHTML = '<li class="t-row">讀取港台新聞中...</li>';
+        var feedUrl = NEWS_FEEDS[cat] || NEWS_FEEDS.local;
+        getJson('./news.json?_=' + (new Date().getTime()), function (data) {
+          var items = data && data.categories && data.categories[cat];
+          if (items && items.length > 0) {
+            renderNewsItems(cat, items, false);
+          } else {
+            fetchNewsFromProxies(cat, feedUrl);
+          }
+        }, function () {
+          fetchNewsFromProxies(cat, feedUrl);
+        }, 5000);
+      }
+      var tabs = document.getElementById('news-tabs').getElementsByTagName('span');
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].onclick = function () {
+          var cat = this.getAttribute('data-cat'); if (cat === currentCat) return; currentCat = cat;
+          for (var j = 0; j < tabs.length; j++) tabs[j].className = (tabs[j] === this) ? 'news-tab active' : 'news-tab';
+          fetchNews(currentCat);
+        };
+      }
+      function pixelShift() {
+        try {
+          var x = Math.floor(Math.random() * 9) - 4, y = Math.floor(Math.random() * 9) - 4, el = document.getElementById('app-wrapper');
+          el.style.webkitTransform = 'translate(' + x + 'px, ' + y + 'px)';
+          el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+        } catch (e) {}
+      }
+
+      // 流行曲 / RTHK 1 / RTHK 2 播放器（iPad Safari 原生 HLS + Windows Chrome hls.js）
+      var audioEl = document.getElementById('radio-player');
+      var audioStatus = document.getElementById('audio-status');
+      var btnPop = document.getElementById('btn-pop');
+      var btnRthk1 = document.getElementById('btn-rthk1');
+      var btnRthk2 = document.getElementById('btn-rthk2');
+      var btnStop = document.getElementById('btn-stop');
+      var currentStreamKey = '';
+      var retriedStream = false;
+      var hlsInstance = null;
+      var AUDIO_STREAMS = {
+        pop:   { name: '流行曲', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
+        rthk1: { name: 'RTHK 1', url: 'https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8' },
+        rthk2: { name: 'RTHK 2', url: 'https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8' }
+      };
+      function destroyHls() {
+        if (hlsInstance) {
+          try { hlsInstance.destroy(); } catch (e) {}
+          hlsInstance = null;
+        }
+      }
+      function isHlsUrl(url) {
+        return /\.m3u8(\?|$)/i.test(url || '');
+      }
+      function setAudioState(key) {
+        currentStreamKey = key;
+        btnPop.className = 'audio-btn' + (key === 'pop' ? ' active' : '');
+        btnRthk1.className = 'audio-btn' + (key === 'rthk1' ? ' active' : '');
+        btnRthk2.className = 'audio-btn' + (key === 'rthk2' ? ' active' : '');
+      }
+      function playStream(key) {
+        var s = AUDIO_STREAMS[key];
+        if (!s || !audioEl) return;
+        retriedStream = false;
+        destroyHls();
+        try {
+          audioEl.pause();
+          audioEl.removeAttribute('src');
+          audioEl.load();
+          audioStatus.innerHTML = '連線中：' + s.name;
+          setAudioState(key);
+
+          var nativeHls = audioEl.canPlayType('application/vnd.apple.mpegurl') !== '';
+          if (isHlsUrl(s.url) && !nativeHls && window.Hls && Hls.isSupported()) {
+            hlsInstance = new Hls({ enableWorker: true });
+            hlsInstance.loadSource(s.url);
+            hlsInstance.attachMedia(audioEl);
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
+              var p = audioEl.play();
+              if (p && p.catch) p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
+            });
+            hlsInstance.on(Hls.Events.ERROR, function (ev, data) {
+              if (data && data.fatal) {
+                audioStatus.innerHTML = s.name + ' 未能載入';
+              }
+            });
+            return;
+          }
+
+          audioEl.src = s.url;
+          var p = audioEl.play();
+          if (p && p.catch) {
+            p.catch(function () { audioStatus.innerHTML = s.name + ' 未能播放'; });
+          }
+        } catch (e) {
+          audioStatus.innerHTML = '播放失敗';
+        }
+      }
+      btnPop.onclick = function () { playStream('pop'); };
+      btnRthk1.onclick = function () { playStream('rthk1'); };
+      btnRthk2.onclick = function () { playStream('rthk2'); };
+      btnStop.onclick = function () {
+        retriedStream = false;
+        destroyHls();
+        try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
+        setAudioState('');
+        audioStatus.innerHTML = '已停止';
+      };
+      if (audioEl) {
+        audioEl.onplaying = function () {
+          var label = (currentStreamKey && AUDIO_STREAMS[currentStreamKey]) ? AUDIO_STREAMS[currentStreamKey].name : '串流';
+          audioStatus.innerHTML = '播放中：' + label;
+        };
+        audioEl.onerror = function () {
+          if (hlsInstance) return;
+          var s = currentStreamKey && AUDIO_STREAMS[currentStreamKey];
+          var label = s ? s.name : '串流';
+          if (s && !retriedStream) {
+            retriedStream = true;
+            try {
+              audioEl.load();
+              var p = audioEl.play();
+              if (p && p.catch) p.catch(function () {});
+              return;
+            } catch (e) {}
+          }
+          audioStatus.innerHTML = label + ' 未能載入';
+        };
+      }
+
+      // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 天空流動雲層飛行版）
+      var pxCanvas = document.getElementById('pixel-cat-canvas');
+      var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
+      var spriteImg = new Image();
+      var spriteReady = false;
+      spriteImg.onload = function () { spriteReady = true; };
+      spriteImg.src = './SIUBO.png';
+
+      var catX = 24, catDir = 1, modeIdx = 0, tick = 0;
+      var MODES = [
+        { label: '伸懶腰飛', frame: 0, speed: 0.45 },
+        { label: '御風滑翔', frame: 1, speed: 0    },
+        { label: '雲端巡邏', frame: 2, speed: 1.35 },
+        { label: '跳躍飛翔', frame: 3, speed: 1.75 },
+        { label: '浮雲小憩', frame: 4, speed: 0    }
+      ];
+      var clouds = [
+        { x: 40,  y: 34, w: 72,  h: 16, speed: 0.85, alpha: 0.34 },
+        { x: 210, y: 78, w: 96,  h: 20, speed: 1.35, alpha: 0.46 },
+        { x: 390, y: 48, w: 64,  h: 14, speed: 0.65, alpha: 0.28 },
+        { x: 510, y: 96, w: 108, h: 22, speed: 1.65, alpha: 0.55 }
+      ];
+      var stars = [
+        { x: 60,  y: 26, r: 1.5 },
+        { x: 155, y: 42, r: 1.2 },
+        { x: 270, y: 24, r: 1.6 },
+        { x: 365, y: 36, r: 1.1 },
+        { x: 470, y: 28, r: 1.4 }
+      ];
+
+      function updateModeLabel() {
+        var m = MODES[modeIdx % MODES.length];
+        document.getElementById('cat-mood').innerHTML = m.label;
+      }
+      document.getElementById('cat-box').onclick = function () {
+        modeIdx++;
+        updateModeLabel();
+      };
+
+      function drawCloud(c) {
+        var r = c.h / 2;
+        pxCtx.fillStyle = 'rgba(255,255,255,' + c.alpha + ')';
+        pxCtx.fillRect(c.x + r, c.y, Math.max(0, c.w - c.h), c.h);
+        pxCtx.beginPath();
+        pxCtx.arc(c.x + r, c.y + r, r, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w - r, c.y + r, r, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.28, c.y + 2, c.h * 0.62, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.56, c.y - 3, c.h * 0.78, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.78, c.y + 3, c.h * 0.52, 0, Math.PI * 2);
+        pxCtx.fill();
+      }
+
+      function drawSpriteCat() {
+        try {
+          if (!pxCtx || !pxCanvas) return;
+          var W = pxCanvas.width, H = pxCanvas.height;
+          pxCtx.clearRect(0, 0, W, H);
+
+          var skyGrad = pxCtx.createLinearGradient(0, 0, 0, H);
+          skyGrad.addColorStop(0, '#16325b');
+          skyGrad.addColorStop(0.58, '#2f6690');
+          skyGrad.addColorStop(1, '#81c3d7');
+          pxCtx.fillStyle = skyGrad;
+          pxCtx.fillRect(0, 0, W, H);
+
+          for (var s = 0; s < stars.length; s++) {
+            var st = stars[s];
+            var twinkle = 0.25 + 0.55 * Math.abs(Math.sin(tick * 0.05 + s));
+            pxCtx.fillStyle = 'rgba(255,255,255,' + twinkle.toFixed(2) + ')';
+            pxCtx.beginPath();
+            pxCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            pxCtx.fill();
+          }
+
+          for (var i = 0; i < clouds.length; i++) {
+            var c = clouds[i];
+            c.x -= c.speed;
+            if (c.x + c.w + 24 < 0) c.x = W + 18;
+            drawCloud(c);
+          }
+
+          if (!spriteReady) {
+            pxCtx.fillStyle = 'rgba(255,255,255,0.85)';
+            pxCtx.font = '13px -apple-system, sans-serif';
+            pxCtx.fillText('載入中：./SIUBO.png', 18, 68);
+            tick++;
+            return;
+          }
+
+          var m = MODES[modeIdx % MODES.length];
+          var frames = 5;
+          var fw = spriteImg.width / frames;
+          var fh = spriteImg.height;
+          var frameIdx = m.frame;
+
+          var drawH = 74;
+          var drawW = (fw / fh) * drawH;
+          var maxX = W - drawW - 14;
+
+          if (m.speed > 0) {
+            catX += catDir * m.speed;
+            if (catX >= maxX) { catX = maxX; catDir = -1; }
+            if (catX <= 14) { catX = 14; catDir = 1; }
+          }
+
+          var baseY = 26;
+          var floatOffset = Math.sin(tick * 0.09) * 7;
+          var hopOffset = (m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 9) : 0;
+          var flyY = baseY + floatOffset + hopOffset;
+
+          pxCtx.save();
+          if (catDir === -1) {
+            pxCtx.translate(catX + drawW, flyY);
+            pxCtx.scale(-1, 1);
+            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, 0, 0, drawW, drawH);
+          } else {
+            pxCtx.drawImage(spriteImg, frameIdx * fw, 0, fw, fh, catX, flyY, drawW, drawH);
+          }
+          pxCtx.restore();
+
+          pxCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+          pxCtx.lineWidth = 1.5;
+          for (var g = 0; g < 2; g++) {
+            var gx = ((W - ((tick * (6 + g * 3) + g * 220) % (W + 140))) - 40);
+            var gy = 48 + g * 44;
+            pxCtx.beginPath();
+            pxCtx.moveTo(gx, gy);
+            pxCtx.lineTo(gx + 48, gy);
+            pxCtx.stroke();
+          }
+
+          tick++;
+        } catch (e) {
+          var b = document.getElementById('err-banner');
+          if (b) { b.style.display = 'block'; b.textContent = 'Canvas Error: ' + e.message; }
+        }
+      }
+
+      updateModeLabel();
+      updateClock(); fetchWeather(); fetchFx(); fetchBtc(); fetchMtr(); fetchTraffic();
+      loadKmbDirection('outbound', 'kmb-out-select', 'kmb-out-data', '愛民');
+      loadKmbDirection('inbound', 'kmb-in-select', 'kmb-in-data', '觀塘');
+      fetchNews(currentCat);
+      setInterval(updateClock, 1000);
+      setInterval(drawSpriteCat, 50);
+      setInterval(function () { fetchMtr(); fetchKmbEta('outbound', selectedKmbOut, 'kmb-out-data', '愛民'); fetchKmbEta('inbound', selectedKmbIn, 'kmb-in-data', '觀塘'); }, 30000);
+      setInterval(function () { fetchWeather(); fetchFx(); fetchBtc(); fetchTraffic(); fetchNews(currentCat); }, 1800000);
+      setInterval(pixelShift, 120000);
+    })();
+  </script>
+</body>
+</html>
