@@ -896,7 +896,7 @@
           var fh = spriteImg.height;
           var frameIdx = m.frame;
 
-          var drawH = 74;
+          var drawH = 111; // 原本 74 × 1.5
           var drawW = (fw / fh) * drawH;
           var maxX = W - drawW - 14;
 
@@ -906,9 +906,9 @@
             if (catX <= 14) { catX = 14; catDir = 1; }
           }
 
-          var baseY = 26;
-          var floatOffset = Math.sin(tick * 0.09) * 7;
-          var hopOffset = (m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 9) : 0;
+          var baseY = 8; // 置中微調，避免頂邊／切底
+          var floatOffset = Math.sin(tick * 0.09) * 4;
+          var hopOffset = (m.frame === 3) ? (-Math.abs(Math.sin(tick * 0.14)) * 4) : 0;
           var flyY = baseY + floatOffset + hopOffset;
 
           pxCtx.save();
