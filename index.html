@@ -117,7 +117,7 @@
       position: relative;
       height: 126px;
       overflow: hidden;
-      background: linear-gradient(180deg, #1b2845 0%, #274060 55%, #3d5a80 100%);
+      background: linear-gradient(180deg, #1e3a68 0%, #3b6ea5 55%, #8ecae6 100%);
       border: 1px solid rgba(255,255,255,0.16);
       cursor: pointer;
     }
@@ -142,7 +142,7 @@
       image-rendering: crisp-edges;
     }
     .cat-tip { position: absolute; z-index: 3; right: 10px; bottom: 3px; font-size: 9.5px; color: rgba(255,255,255,0.82); text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
-    #night-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); pointer-events: none; display: none; z-index: 999; }
+    #night-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.22); pointer-events: none; display: none; z-index: 999; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 </head>
@@ -805,7 +805,7 @@
         };
       }
 
-      // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 深藍雲朵背景）
+      // 小寶巡邏中（SIUBO.png 5 格 Sprite Sheet + 柔和雲朵背景）
       var pxCanvas = document.getElementById('pixel-cat-canvas');
       var pxCtx = pxCanvas ? pxCanvas.getContext('2d') : null;
       var spriteImg = new Image();
@@ -822,10 +822,10 @@
         { label: '浮雲小憩', frame: 4, speed: 0    }
       ];
       var clouds = [
-        { x: 32,  y: 30, w: 96,  h: 20, speed: 0.72, alpha: 0.16, driftAmp: 12, phase: 0.2 },
-        { x: 195, y: 68, w: 80,  h: 17, speed: 1.05, alpha: 0.13, driftAmp: 16, phase: 1.7 },
-        { x: 345, y: 40, w: 68,  h: 15, speed: 0.58, alpha: 0.11, driftAmp: 10, phase: 3.1 },
-        { x: 455, y: 88, w: 112, h: 22, speed: 1.25, alpha: 0.18, driftAmp: 18, phase: 4.5 }
+        { x: 32,  y: 26, w: 108, h: 24, speed: 0.72, alpha: 0.34, driftAmp: 12, phase: 0.2 },
+        { x: 195, y: 66, w: 92,  h: 20, speed: 1.05, alpha: 0.28, driftAmp: 16, phase: 1.7 },
+        { x: 345, y: 36, w: 80,  h: 18, speed: 0.58, alpha: 0.24, driftAmp: 10, phase: 3.1 },
+        { x: 455, y: 84, w: 124, h: 26, speed: 1.25, alpha: 0.38, driftAmp: 18, phase: 4.5 }
       ];
       var stars = [
         { x: 60,  y: 26, r: 1.5 },
@@ -845,16 +845,17 @@
       };
 
       function drawCloud(c, offsetY) {
-        var r = c.h / 2;
         var y = c.y + offsetY;
-        pxCtx.fillStyle = 'rgba(255,255,255,' + c.alpha + ')';
-        pxCtx.fillRect(c.x + r, y, Math.max(0, c.w - c.h), c.h);
+        var grad = pxCtx.createLinearGradient(0, y - c.h * 0.6, 0, y + c.h);
+        grad.addColorStop(0, 'rgba(255,255,255,' + c.alpha + ')');
+        grad.addColorStop(1, 'rgba(219,234,254,' + (c.alpha * 0.35).toFixed(2) + ')');
+        pxCtx.fillStyle = grad;
+
         pxCtx.beginPath();
-        pxCtx.arc(c.x + r, y + r, r, 0, Math.PI * 2);
-        pxCtx.arc(c.x + c.w - r, y + r, r, 0, Math.PI * 2);
-        pxCtx.arc(c.x + c.w * 0.28, y + 2, c.h * 0.62, 0, Math.PI * 2);
-        pxCtx.arc(c.x + c.w * 0.56, y - 4, c.h * 0.80, 0, Math.PI * 2);
-        pxCtx.arc(c.x + c.w * 0.78, y + 3, c.h * 0.54, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.22, y + c.h * 0.55, c.h * 0.55, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.42, y + c.h * 0.32, c.h * 0.78, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.65, y + c.h * 0.42, c.h * 0.66, 0, Math.PI * 2);
+        pxCtx.arc(c.x + c.w * 0.84, y + c.h * 0.60, c.h * 0.46, 0, Math.PI * 2);
         pxCtx.fill();
       }
 
@@ -865,9 +866,9 @@
           pxCtx.clearRect(0, 0, W, H);
 
           var skyGrad = pxCtx.createLinearGradient(0, 0, 0, H);
-          skyGrad.addColorStop(0, '#1b2845');
-          skyGrad.addColorStop(0.55, '#274060');
-          skyGrad.addColorStop(1, '#3d5a80');
+          skyGrad.addColorStop(0, '#1e3a68');
+          skyGrad.addColorStop(0.55, '#3b6ea5');
+          skyGrad.addColorStop(1, '#8ecae6');
           pxCtx.fillStyle = skyGrad;
           pxCtx.fillRect(0, 0, W, H);
 
@@ -961,10 +962,3 @@
 </body>
 </html>
 ```[cite: 5]
-
-### 今次改咗乜
-* **背景色調**：`.cat-card` 同 Canvas `skyGrad` 改做 `#1b2845` → `#274060` → `#3d5a80`，同你之前鍾意嘅深藍雲朵背景一致[cite: 5]。
-* **雲朵層次**：`clouds` 改做半透明柔白（`0.11`–`0.18`）加上輕微上下飄浮，唔會搶走 `./SIUBO.png` 隻貓[cite: 5]。
-* **保留原貌**：小寶 5 格 Sprite Sheet、貓頭、5 種動作切換同電台／交通／新聞全部冇改[cite: 5]。
-
-如果你之後想再微調雲朵數量或者想順便將呢份 iPad 版都接去 GitHub Pages 網址，隨時同我講。
