@@ -93,12 +93,9 @@
     .fx-rate-main { font-size: 16px; font-weight: 700; color: #34d399; margin-bottom: 1px; }
     .btc-rate-main { font-size: 16px; font-weight: 700; color: #fbbf24; margin-bottom: 1px; }
     .fx-sub { font-size: 10px; color: #9ca3af; }
-    .ars-row { font-size: 10.5px; color: #e5e7eb; line-height: 1.46; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ars-tag { display: inline-block; width: 35px; font-size: 9px; font-weight: 700; text-align: center; border-radius: 4px; margin-right: 5px; padding: 1px 0; }
-    .ars-last { background-color: rgba(239,68,68,0.22); color: #fca5a5; }
-    .ars-next { background-color: rgba(52,211,153,0.2); color: #6ee7b7; }
-    .ars-cup { background-color: rgba(96,165,250,0.22); color: #93c5fd; }
-    .ars-meta { float: right; font-size: 9.5px; color: #9ca3af; }
+    .ars-row { font-size: 11.5px; color: #e5e7eb; line-height: 1.58; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ars-label { color: #fbbf24; font-weight: 700; margin-right: 6px; }
+    .ars-meta { float: right; font-size: 10px; color: #9ca3af; }
 
     .audio-bar { padding: 6px 9px; margin-bottom: 6px; }
     .audio-info { float: left; width: 36%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 26px; }
@@ -250,11 +247,10 @@
         <div class="cat-tip">撳小寶轉動作</div>
       </div>
       <div class="card">
-        <div class="card-title">Arsenal 阿仙奴（全賽事）</div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-last">英超</span>富咸 1–2 阿仙奴<span class="ars-meta">12/31 完</span></div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-last">英超</span>水晶宮 1–1 阿仙奴<span class="ars-meta">12/28 完</span></div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-next">下場</span>阿仙奴 vs 葉士域治<span class="ars-meta">01/02 23:00</span></div>
-        <div class="ars-row clearfix"><span class="ars-tag ars-cup">足總</span>巴拉福特 vs 阿仙奴<span class="ars-meta">01/09 03:45</span></div>
+        <div class="card-title">Arsenal 阿仙奴</div>
+        <div class="ars-row clearfix"><span class="ars-label">上一場</span>富咸 1–2 阿仙奴 (英超)<span class="ars-meta">12/31</span></div>
+        <div class="ars-row clearfix"><span class="ars-label">最近</span>水晶宮 1–1 阿仙奴 (英超)<span class="ars-meta">12/28</span></div>
+        <div class="ars-row clearfix"><span class="ars-label">下一場</span>阿仙奴 vs 葉士域治 (英超)<span class="ars-meta">01/02 23:00</span></div>
       </div>
       <div class="card clearfix">
         <div style="float:left; width:50%;">
@@ -324,7 +320,7 @@
       function loadCachedNews(cat) {
         try {
           if (window.localStorage) {
-            var raw = localStorage.getItem('ipad_info_news_v2_' + cat);
+            var raw = localStorage.getItem('ipad_info_news_v3_' + cat);
             if (raw) {
               var parsed = JSON.parse(raw);
               if (parsed && parsed.length) return parsed;
@@ -337,7 +333,7 @@
         newsCache[cat] = items;
         try {
           if (window.localStorage) {
-            localStorage.setItem('ipad_info_news_v2_' + cat, JSON.stringify(items.slice(0, 12)));
+            localStorage.setItem('ipad_info_news_v3_' + cat, JSON.stringify(items.slice(0, 12)));
           }
         } catch (e) {}
       }
@@ -612,30 +608,42 @@
         listEl.innerHTML = html;
       }
       function fetchSingleFeed(feed, doneCb) {
-        var url = feed.url;
-        getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url), function (data) {
-          if (data && data.status === 'ok' && data.items && data.items.length > 0) {
-            var out = [];
-            for (var i = 0; i < data.items.length && i < 6; i++) {
-              out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate, src: feed.src });
-            }
-            doneCb(out);
-          } else {
-            fetchSingleProxy2(feed, doneCb);
-          }
-        }, function () { fetchSingleProxy2(feed, doneCb); }, 5000);
-      }
-      function fetchSingleProxy2(feed, doneCb) {
+        var settled = false;
+        function finish(items) {
+          if (settled) return;
+          settled = true;
+          doneCb(items);
+        }
+        // 1. allorigins XML
         getJson('https://api.allorigins.win/get?url=' + encodeURIComponent(feed.url), function (data) {
           var items = (data && data.contents) ? parseXmlItems(data.contents, feed.src) : [];
-          if (items.length > 0) doneCb(items);
-          else fetchSingleProxy3(feed, doneCb);
-        }, function () { fetchSingleProxy3(feed, doneCb); }, 5500);
-      }
-      function fetchSingleProxy3(feed, doneCb) {
-        getText('https://corsproxy.io/?' + encodeURIComponent(feed.url), function (xmlText) {
-          doneCb(parseXmlItems(xmlText, feed.src));
-        }, function () { doneCb([]); }, 6000);
+          if (items.length > 0) finish(items);
+          else tryCorsProxy();
+        }, tryCorsProxy, 4500);
+        // 2. corsproxy XML
+        function tryCorsProxy() {
+          if (settled) return;
+          getText('https://corsproxy.io/?' + encodeURIComponent(feed.url), function (xmlText) {
+            var items = parseXmlItems(xmlText, feed.src);
+            if (items.length > 0) finish(items);
+            else tryRss2Json();
+          }, tryRss2Json, 4500);
+        }
+        // 3. rss2json fallback
+        function tryRss2Json() {
+          if (settled) return;
+          getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url), function (data) {
+            if (data && data.status === 'ok' && data.items && data.items.length > 0) {
+              var out = [];
+              for (var i = 0; i < data.items.length && i < 6; i++) {
+                out.push({ title: data.items[i].title, pubDate: data.items[i].pubDate, src: feed.src });
+              }
+              finish(out);
+            } else {
+              finish([]);
+            }
+          }, function () { finish([]); }, 4500);
+        }
       }
       function fetchNews(cat) {
         var listEl = document.getElementById('news-list');
