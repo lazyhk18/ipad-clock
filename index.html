@@ -702,7 +702,7 @@
         } catch (e) {}
       }
 
-      // 歐美 / 華語 / J-Pop / K-Pop / RTHK 播放器
+      // 歐美 / 華語 / J-Pop / K-Pop / RTHK 播放器（K-Pop 改用 Radio Browser API 動態搵 MP3/AAC HTTPS 串流）
       var audioEl = document.getElementById('radio-player');
       var audioStatus = document.getElementById('audio-status');
       var btnPop = document.getElementById('btn-pop');
@@ -713,15 +713,15 @@
       var btnRthk2 = document.getElementById('btn-rthk2');
       var btnStop = document.getElementById('btn-stop');
       var currentStreamKey = '';
-      var retriedStream = false;
+      var streamUrlIdx = 0;
       var hlsInstance = null;
       var AUDIO_STREAMS = {
-        pop:   { name: '歐美', url: 'https://streams.ilovemusic.de/iloveradio1.mp3' },
-        cpop:  { name: '華語', url: 'https://antares.dribbcast.com/proxy/cpop?mp=/s' },
-        jpop:  { name: 'J-Pop', url: 'https://kathy.torontocast.com:3060/;' },
-        kpop:  { name: 'K-Pop', url: 'https://listen.moe/kpop/stream' },
-        rthk1: { name: 'RTHK1', url: 'https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8' },
-        rthk2: { name: 'RTHK2', url: 'https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8' }
+        pop:   { name: '歐美', urls: ['https://streams.ilovemusic.de/iloveradio1.mp3'] },
+        cpop:  { name: '華語', urls: ['https://antares.dribbcast.com/proxy/cpop?mp=/s'] },
+        jpop:  { name: 'J-Pop', urls: ['https://kathy.torontocast.com:3060/;'] },
+        kpop:  { name: 'K-Pop', urls: ['https://listen.moe/kpop/stream'], dynamic: 'kpop' },
+        rthk1: { name: 'RTHK1', urls: ['https://rthkaudio1-lh.akamaihd.net/i/radio1_1@355864/master.m3u8'] },
+        rthk2: { name: 'RTHK2', urls: ['https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/master.m3u8'] }
       };
       function destroyHls() {
         if (hlsInstance) {
@@ -741,43 +741,90 @@
         btnRthk1.className = 'audio-btn' + (key === 'rthk1' ? ' active' : '');
         btnRthk2.className = 'audio-btn' + (key === 'rthk2' ? ' active' : '');
       }
+      function resolveDynamicUrls(key, cb) {
+        var s = AUDIO_STREAMS[key];
+        if (!s || !s.dynamic) { cb(s ? s.urls : []); return; }
+        var api = 'https://all.api.radio-browser.info/json/stations/search?tag=' + encodeURIComponent(s.dynamic) + '&hidebroken=true&order=votes&reverse=true&limit=8';
+        getJson(api, function (list) {
+          var picked = [];
+          if (list && list.length) {
+            for (var i = 0; i < list.length; i++) {
+              var st = list[i];
+              var u = st.url_resolved || st.url || '';
+              var codec = (st.codec || '').toUpperCase();
+              if (/^https:\/\//i.test(u) && (codec === 'MP3' || codec === 'AAC' || codec === 'AAC+')) {
+                picked.push(u);
+              }
+            }
+          }
+          cb(picked.length ? picked.concat(s.urls) : s.urls);
+        }, function () { cb(s.urls); }, 4500);
+      }
+      function tryPlayCurrentUrl() {
+        var s = AUDIO_STREAMS[currentStreamKey];
+        if (!s || !audioEl) return;
+        var list = s._resolvedUrls || s.urls;
+        var url = list[streamUrlIdx];
+        if (!url) {
+          audioStatus.innerHTML = s.name + ' 失敗';
+          return;
+        }
+        destroyHls();
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+
+        var nativeHls = audioEl.canPlayType('application/vnd.apple.mpegurl') !== '';
+        if (isHlsUrl(url) && !nativeHls && window.Hls && Hls.isSupported()) {
+          hlsInstance = new Hls({ enableWorker: true });
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(audioEl);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
+            var p = audioEl.play();
+            if (p && p.catch) p.catch(function () { audioStatus.innerHTML = s.name + ' 失敗'; });
+          });
+          hlsInstance.on(Hls.Events.ERROR, function (ev, data) {
+            if (data && data.fatal) {
+              if (streamUrlIdx + 1 < list.length) {
+                streamUrlIdx++;
+                tryPlayCurrentUrl();
+              } else {
+                audioStatus.innerHTML = s.name + ' 失敗';
+              }
+            }
+          });
+          return;
+        }
+
+        audioEl.src = url;
+        var p = audioEl.play();
+        if (p && p.catch) {
+          p.catch(function () {
+            if (streamUrlIdx + 1 < list.length) {
+              streamUrlIdx++;
+              tryPlayCurrentUrl();
+            } else {
+              audioStatus.innerHTML = s.name + ' 失敗';
+            }
+          });
+        }
+      }
       function playStream(key) {
         var s = AUDIO_STREAMS[key];
         if (!s || !audioEl) return;
-        retriedStream = false;
-        destroyHls();
-        try {
-          audioEl.pause();
-          audioEl.removeAttribute('src');
-          audioEl.load();
-          audioStatus.innerHTML = '連線:' + s.name;
-          setAudioState(key);
-
-          var nativeHls = audioEl.canPlayType('application/vnd.apple.mpegurl') !== '';
-          if (isHlsUrl(s.url) && !nativeHls && window.Hls && Hls.isSupported()) {
-            hlsInstance = new Hls({ enableWorker: true });
-            hlsInstance.loadSource(s.url);
-            hlsInstance.attachMedia(audioEl);
-            hlsInstance.on(Hls.Events.MANIFEST_PARSED, function () {
-              var p = audioEl.play();
-              if (p && p.catch) p.catch(function () { audioStatus.innerHTML = s.name + ' 失敗'; });
-            });
-            hlsInstance.on(Hls.Events.ERROR, function (ev, data) {
-              if (data && data.fatal) {
-                audioStatus.innerHTML = s.name + ' 失敗';
-              }
-            });
-            return;
+        currentStreamKey = key;
+        streamUrlIdx = 0;
+        setAudioState(key);
+        audioStatus.innerHTML = '連線:' + s.name;
+        resolveDynamicUrls(key, function (urls) {
+          if (currentStreamKey !== key) return;
+          s._resolvedUrls = urls;
+          try {
+            tryPlayCurrentUrl();
+          } catch (e) {
+            audioStatus.innerHTML = '播放失敗';
           }
-
-          audioEl.src = s.url;
-          var p = audioEl.play();
-          if (p && p.catch) {
-            p.catch(function () { audioStatus.innerHTML = s.name + ' 失敗'; });
-          }
-        } catch (e) {
-          audioStatus.innerHTML = '播放失敗';
-        }
+        });
       }
       btnPop.onclick = function () { playStream('pop'); };
       btnCpop.onclick = function () { playStream('cpop'); };
@@ -786,7 +833,6 @@
       btnRthk1.onclick = function () { playStream('rthk1'); };
       btnRthk2.onclick = function () { playStream('rthk2'); };
       btnStop.onclick = function () {
-        retriedStream = false;
         destroyHls();
         try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
         setAudioState('');
@@ -798,19 +844,16 @@
           audioStatus.innerHTML = '播:' + label;
         };
         audioEl.onerror = function () {
-          if (hlsInstance) return;
-          var s = currentStreamKey && AUDIO_STREAMS[currentStreamKey];
-          var label = s ? s.name : '串流';
-          if (s && !retriedStream) {
-            retriedStream = true;
-            try {
-              audioEl.load();
-              var p = audioEl.play();
-              if (p && p.catch) p.catch(function () {});
-              return;
-            } catch (e) {}
+          if (!currentStreamKey || hlsInstance) return;
+          var s = AUDIO_STREAMS[currentStreamKey];
+          if (!s) return;
+          var list = s._resolvedUrls || s.urls;
+          if (streamUrlIdx + 1 < list.length) {
+            streamUrlIdx++;
+            tryPlayCurrentUrl();
+          } else {
+            audioStatus.innerHTML = s.name + ' 失敗';
           }
-          audioStatus.innerHTML = label + ' 失敗';
         };
       }
 
